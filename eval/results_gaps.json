@@ -178,5 +178,59 @@
   "change": "default ttl: 600 → 1200",
   "result": "gap confirmed",
   "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:79",
+  "decision": "BM25Okapi: default b=0.75",
+  "status": "not-reached",
+  "change": "default b: 0.75 → 0.375",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:138",
+  "decision": "BM25L: default delta=0.5",
+  "status": "not-reached",
+  "change": "default delta: 0.5 → 0.25",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:176",
+  "decision": "BM25Plus: default delta=1",
+  "status": "not-reached",
+  "change": "default delta: 1 → 2",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/_utils.py:92",
+  "decision": "get_callback_name: hides AttributeError",
+  "status": "not-reached",
+  "change": "let AttributeError propagate instead of handling it",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/__init__.py:491",
+  "decision": "BaseRetrying._post_stop_check_actions.<locals>.next_action: accumulates rs.idle_for",
+  "status": "no-effect",
+  "change": "overwrite instead of accumulate (`+=` → `=`)",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/__init__.py:720",
+  "decision": "TLRUCache._Item.__lt__: boundary self.expires < other.expires",
+  "status": "silent",
+  "change": "boundary < → <= in `self.expires < other.expires`",
+  "result": "gap confirmed",
+  "note": ""
  }
 ]

@@ -4,7 +4,7 @@ Everything below was executed on 24–25 December 2026 at the commits listed in 
 
 ## Summary
 
-- UDA's reports of missing test protection were accurate where checked: 18 of 20 were proved by a test that passes on the original and fails on the change. The other two are, by argument, equivalent changes.
+- UDA's reports of missing test protection were accurate where checked: 24 of 26 were proved by a test that passes on the original and fails on the change. The other two are, by argument, equivalent changes.
 - Across four projects, 64 of 139 changed decisions went unnoticed by the project's own tests. In 38 of those, the tests did run the code.
 - Extraction finds most decisions on a list written in advance (0.75 to 1.0). Ranking is weak: on the two held-out projects the first ten entries held 17% to 25% of the list, against 10% to 12% for random order.
 - The static call graph alone misses 14% to 60% of real calls on the three larger projects, so UDA merges calls seen while the tests run.
@@ -45,7 +45,7 @@ These are gaps in tests, not bugs: the current behaviour is correct as far as th
 
 ### Are the reported gaps real?
 
-The five highest-queued unprotected decisions in each of four projects were taken in order. Tests were written for 18 and run through UDA's own grader (`eval/check_gaps.py`). All 18 were confirmed. Two of the tests were wrong at first, and the grader rejected them until they were corrected. The two not attempted are `hmac.compare_digest` → `==`, which differs only in timing, and `<` → `<=` in cachetools' expiry clamp, which assigns the same value either way. The sample covers the top of the queue only.
+The sample holds 26 unprotected decisions, including the five highest-queued in each of four projects. (The other six topped the queue before the call graph was corrected.) Tests were written for 24 and run through UDA's own grader (`eval/check_gaps.py`). All 24 were confirmed. Three of the tests were wrong at first, and the grader rejected them until they were corrected. The two not attempted are `hmac.compare_digest` → `==`, which differs only in timing, and `<` → `<=` in cachetools' expiry clamp, which assigns the same value either way. The sample covers the top of the queue only.
 
 ### Does it find and rank what matters?
 

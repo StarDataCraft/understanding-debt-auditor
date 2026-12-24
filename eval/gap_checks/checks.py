@@ -1,4 +1,4 @@
-"""Hand-written tests for the five highest-queued unprotected decisions in each project.
+"""Hand-written tests for unprotected decisions: at least the five highest-queued in each project.
 
 Key: (project, file:line, name or ""). A test that passes on the original and
 fails on UDA's change proves that the reported gap in the test suite is real.
@@ -27,4 +27,10 @@ CHECKS = {
  ("cachetools", "src/cachetools/__init__.py:593", ""): None,
  ("cachetools", "src/cachetools/func.py:39", "maxsize"): "from cachetools.func import fifo_cache\ndef test_x():\n    f=fifo_cache()(lambda x:x)\n    for i in range(200): f(i)\n    assert f.cache_info().currsize==128\n",
  ("cachetools", "src/cachetools/func.py:95", "ttl"): "from cachetools.func import ttl_cache\ndef test_x():\n    now=[0]\n    f=ttl_cache(timer=lambda:now[0])(lambda x:x)\n    f(1); now[0]=700; f(1)\n    assert f.cache_info().misses==2\n",
+ ("rank_bm25", "rank_bm25.py:79", "b"): BM + "def test_x():\n    assert list(BM25Okapi(C).get_scores(['d'])) == list(BM25Okapi(C, b=0.75).get_scores(['d']))\n",
+ ("rank_bm25", "rank_bm25.py:138", "delta"): BM + "def test_x():\n    assert list(BM25L(C).get_scores(['d'])) == list(BM25L(C, delta=0.5).get_scores(['d']))\n",
+ ("rank_bm25", "rank_bm25.py:176", "delta"): BM + "def test_x():\n    assert list(BM25Plus(C).get_scores(['d'])) == list(BM25Plus(C, delta=1).get_scores(['d']))\n",
+ ("tenacity", "tenacity/_utils.py:92", ""): "import functools\nfrom tenacity._utils import get_callback_name\ndef test_x():\n    assert get_callback_name(functools.partial(print))   # a partial has no __qualname__\n",
+ ("tenacity", "tenacity/__init__.py:491", ""): "import pytest, tenacity as t\ndef test_x():\n    seen=[]\n    r=t.Retrying(stop=lambda rs: seen.append(rs.idle_for) or len(seen)==3, wait=t.wait_fixed(2), sleep=lambda s: None)\n    with pytest.raises(t.RetryError): r(lambda: 1/0)\n    assert seen==[0,2,4]   # total time spent waiting, as a stop rule sees it\n",
+ ("cachetools", "src/cachetools/__init__.py:720", ""): "from cachetools import TLRUCache\ndef test_x():\n    c=TLRUCache(9, ttu=lambda k,v,n:5, timer=lambda:0)\n    c['a']=1; c['b']=2\n    assert [k for k,_ in c.expire(9)]==['a','b']   # ties leave in insertion order\n",
 }
