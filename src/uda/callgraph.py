@@ -3,7 +3,8 @@
 Python cannot be resolved exactly without running it. Each edge therefore keeps
 a confidence: "resolved" (name, self, super or import lookup) or "guess"
 (a method name defined by at most two project classes). Operator overloading,
-getattr and callbacks passed as values are not followed.
+getattr and callbacks passed as values are not followed, so `add_observed` merges
+calls seen while the project's tests ran ("observed").
 """
 from __future__ import annotations
 
@@ -206,23 +207,47 @@ class CallGraph:
                                 target(m, "guess")
 
     # -- queries --------------------------------------------------------
+    def add_observed(self, edges: list) -> int:
+        """Merge calls seen while the tests ran: callbacks, duck typing, operators."""
+        at = {(f.file, f.line): k for k, f in self.funcs.items()}
+        n = 0
+        for fa, la, fb, lb in edges:
+            a, b = at.get((fa, la)), at.get((fb, lb))
+            if a and b and a != b and b not in self.calls[a]:
+                self.calls[a][b] = "observed"
+                self.callers[b].add(a)
+                n += 1
+        return n
+
+    def _strangers(self, key: str) -> set[str]:
+        """Classes that share a base with this function's class but are on another branch.
+
+        A base method that calls self.x() is linked to every override. Seen from one
+        subclass, the overrides in its sibling classes cannot run.
+        """
+        cls = self.funcs[key].cls if key in self.funcs else None
+        if not cls:
+            return set()
+        mine = {cls, *self.bases(cls), *self.subclasses(cls)}
+        return {c for b in self.bases(cls) for c in self.subclasses(b)} - mine
+
     def ancestors(self, key: str) -> dict[str, int]:
         """Every function that can transitively call key, with distance."""
-        dist, q = {key: 0}, deque([key])
+        dist, q, no = {key: 0}, deque([key]), self._strangers(key)
         while q:
             k = q.popleft()
             for c in self.callers.get(k, ()):
-                if c not in dist:
+                if c not in dist and self.funcs[c].cls not in no:
                     dist[c] = dist[k] + 1
                     q.append(c)
         return dist
 
     def descendants(self, key: str) -> dict[str, int]:
-        dist, q = {key: 0}, deque([key])
+        dist, q, no = {key: 0}, deque([key]), self._strangers(key)
         while q:
             k = q.popleft()
             for c in self.calls.get(k, ()):
-                if c not in dist:
+                if c not in dist and self.funcs[c].cls not in no:
                     dist[c] = dist[k] + 1
                     q.append(c)
         return dist

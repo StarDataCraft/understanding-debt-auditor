@@ -1,0 +1,125 @@
+{
+ "rank_bm25": {
+  "observed_calls": 8,
+  "in_static_graph": 8,
+  "reachable_in_static_graph": 8,
+  "examples_missed": []
+ },
+ "itsdangerous": {
+  "observed_calls": 88,
+  "in_static_graph": 76,
+  "reachable_in_static_graph": 77,
+  "examples_missed": [
+   [
+    "itsdangerous.serializer:Serializer.dump_payload",
+    "itsdangerous._json:_CompactJSON.dumps"
+   ],
+   [
+    "itsdangerous.serializer:Serializer.iter_unsigners",
+    "itsdangerous.signer:Signer.__init__"
+   ],
+   [
+    "itsdangerous.serializer:Serializer.load_payload",
+    "itsdangerous._json:_CompactJSON.loads"
+   ],
+   [
+    "itsdangerous.serializer:Serializer.make_signer",
+    "itsdangerous.signer:Signer.__init__"
+   ],
+   [
+    "itsdangerous.serializer:is_text_serializer",
+    "itsdangerous._json:_CompactJSON.dumps"
+   ],
+   [
+    "itsdangerous.signer:HMACAlgorithm.get_signature",
+    "itsdangerous.signer:_lazy_sha1"
+   ],
+   [
+    "itsdangerous.signer:Signer.derive_key",
+    "itsdangerous.signer:_lazy_sha1"
+   ],
+   [
+    "itsdangerous.signer:Signer.get_signature",
+    "itsdangerous.signer:HMACAlgorithm.get_signature"
+   ]
+  ]
+ },
+ "tenacity": {
+  "observed_calls": 210,
+  "in_static_graph": 119,
+  "reachable_in_static_graph": 133,
+  "examples_missed": [
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.after:after_nothing"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.before:before_nothing"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.retry:retry_if_exception.__call__"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.retry:retry_if_result.__call__"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.stop:_stop_never.__call__"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.stop:stop_after_attempt.__call__"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity.wait:wait_fixed.__call__"
+   ],
+   [
+    "tenacity._utils:wrap_to_async_func.<locals>.inner",
+    "tenacity:BaseRetrying._post_retry_check_actions"
+   ]
+  ]
+ },
+ "cachetools": {
+  "observed_calls": 344,
+  "in_static_graph": 136,
+  "reachable_in_static_graph": 143,
+  "examples_missed": [
+   [
+    "cachetools._cachedmethod:_WrapperBase.cache_condition",
+    "cachetools._cachedmethod:_WrapperBase.__none"
+   ],
+   [
+    "cachetools._cachedmethod:_WrapperBase.cache_lock",
+    "cachetools._cachedmethod:_WrapperBase.__none"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools._cachedmethod:_WrapperBase.cache"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools.keys:hashkey"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools.keys:methodkey"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools.keys:typedkey"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools.keys:typedmethodkey"
+   ],
+   [
+    "cachetools._decorator:_BasicMixin.__call__",
+    "cachetools:Cache.__getitem__"
+   ]
+  ]
+ }
+}

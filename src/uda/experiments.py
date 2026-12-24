@@ -86,17 +86,21 @@ def _prediction(d: Decision, run: dict, m: Mutation, f, source: str) -> tuple[Ex
         for r in order:
             while pools[r]:
                 x = pools[r].pop(0)
-                k = (x["what"], x["head"])
+                k = (x["what"].split("[")[0], x["after"], x["rel"], x["head"].split("\n")[-1].split(" = ")[-1] if " = " in x["head"] else x["what"])
                 if k not in seen:
                     seen.add(k)
                     if len(pick) < 3:
                         pick.append(x)
                     break
     rng.shuffle(pick)
-    items, chance = [], 1.0
+    items, chance, groups = [], 1.0, set()
     for x in pick:
         items.append({"prompt": f"{x['head']}\nAfter the change, {x['what']} is…", "options": {k: RELATION_TEXT[k] for k in x["keys"]}})
-        chance /= len(x["keys"])
+        # Values in one collection usually move together, so a second one with the same outcome adds no difficulty.
+        g = (x["what"].split("[")[0], x["rel"])
+        if g not in groups:
+            chance /= len(x["keys"])
+        groups.add(g)
     kind = "assumption-removal" if m.kind == "guard-removal" else "prediction"
     exp = Experiment(
         short_hash(d.id, kind, m.id), d.id, kind, DIMENSION[kind],
@@ -152,12 +156,12 @@ def _blast(d: Decision, graph: CallGraph) -> tuple[Experiment, dict] | None:
     exp = Experiment(
         short_hash(d.id, "blast"), d.id, "blast-radius", "architectural", f"Trace the reach: {d.title}", "Which public entry points depend on this decision",
         "A rough picture of the module's main classes", MINUTES["blast-radius"], "Without searching the code, mark which of these can reach the decision when called.",
-        "Compared with UDA's static call graph, which can miss dynamic calls. If you disagree, check the code and record why with `uda note`.",
+        "Compared with UDA's call graph: calls found in the source plus calls seen while the tests ran. It can still miss some. If you disagree, check the code and record why with `uda note`.",
         "You know what to re-check when this decision changes.", "All options marked correctly.",
         [{"prompt": f"Can `{q}` reach {d.loc}?", "options": {"yes": "yes", "no": "no"}} for q in picks],
         [f"The decision is read in: {', '.join(sorted(own - {'<module>'}))}.", f"{sum(p in yes for p in picks)} of the {len(picks)} can reach it."],
         0.5 ** len(picks), d.family)
-    return exp, {"answers": ["yes" if p in yes else "no" for p in picks], "basis": "static call graph"}
+    return exp, {"answers": ["yes" if p in yes else "no" for p in picks], "basis": "calls found in the source, plus calls seen while the tests ran"}
 
 
 def _provenance(d: Decision) -> tuple[Experiment, dict]:

@@ -25,6 +25,15 @@ def redact(text: str) -> str:
     return SECRET_ASSIGN.sub(r"\1\2[REDACTED]\2", text)
 
 
+def redact_all(x):
+    """Redact every string in a JSON-like value. Edit records are left alone; the extractor already drops unsafe ones."""
+    if isinstance(x, str):
+        return redact(x)
+    if isinstance(x, dict):
+        return {k: v if k == "mutations" else redact_all(v) for k, v in x.items()}
+    return [redact_all(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+
 @dataclass
 class PyFile:
     path: str

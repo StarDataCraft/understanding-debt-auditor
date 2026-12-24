@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import re
+import textwrap
 
 from .callgraph import CallGraph, FN
 from .ingest import Artifact, PyFile, redact
@@ -128,11 +129,15 @@ class Extractor:
         observers = list(dict.fromkeys(
             [(self.graph.funcs[k].file, self.graph.funcs[k].line, self.graph.funcs[k].qualname) for k in readers]
             + ([(fn.file, fn.line, fn.qualname)] if fn else [])))[:5]
+        if redact(f.src(node)) != f.src(node) or redact(title) != title:
+            # A hard-coded credential: report that it is there, never what it is.
+            title, value, mutations = f"{qual or '<module>'}: {name or 'value'} holds a hard-coded secret", "[REDACTED]", ()
+        mutations = [m for m in mutations if m and redact(m.original + m.label) == m.original + m.label]
         self.out[did] = Decision(
-            did, title, node_type, family, loc, redact("\n".join(lines).rstrip()), name=name,
+            did, title, node_type, family, loc, redact(textwrap.dedent("\n".join(lines)).rstrip()), name=name,
             value=redact(value)[:80], consequence=round(cons, 2), why=why or reason,
             fingerprint=short_hash(ast.dump(holder), n=12),
-            executable=f.origin == "file", mutations=[m for m in mutations if m], observers=observers)
+            executable=f.origin == "file", mutations=mutations, observers=observers)
 
     # -- traversal ------------------------------------------------------
     def _file(self, f: PyFile) -> None:

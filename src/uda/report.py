@@ -27,7 +27,7 @@ def payload(a: Assessor) -> dict:
                      "detail": d.verification.get("detail", ""), "rationale": [vars(x) for x in d.rationale], "entry_points": d.entry_points[:12],
                      "n_entry_points": len(d.entry_points), "contradictions": d.contradictions, "priority": r["priority"], "coverage": r["coverage"],
                      "borrowed": r["borrowed"], "dimensions": r["dimensions"], "provisional": r["provisional"],
-                     "siblings": [{"id": s.id, "where": str(s.loc), "title": s.title} for s in r["siblings"]]})
+                     "siblings": [{"id": s.id, "where": str(s.loc), "title": s.title, "status": s.risk["verification_status"]} for s in r["siblings"]]})
     au = a.audit
     return {"project": au["project"], "created": when(au["created"]), "provenance": au["provenance"], "counts": au["counts"], "baseline": au["baseline"],
             "skipped": au["skipped"], "modules": au["modules"], "queue": rows, "claims": au["claims"], "graph": au["graph"],
@@ -55,8 +55,8 @@ def markdown(a: Assessor, top: int = 10) -> str:
               "It says nothing about what you know.", ""]
     st = {}
     for r in p["queue"]:
-        for _ in range(1 + len(r["siblings"])):
-            st[r["status"]] = st.get(r["status"], 0) + 1
+        for x in (r, *r["siblings"]):
+            st[x["status"]] = st.get(x["status"], 0) + 1
     L += ["## Overview", "", f"- {c['decisions']} decisions in {c['source_files']} source files; {c['measured']} were tested by changing them and rerunning the tests.",
           f"- Baseline: " + (f"{b['passed']} tests pass ({b['isolation']} isolation)." + (f" {b['note']}." if b["note"] else "") if b["ok"] else f"not available. {b['reason']}")]
     if p["supplied_tests"]:

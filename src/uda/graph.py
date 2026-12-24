@@ -47,7 +47,7 @@ def build(art: Artifact, graph: CallGraph, top: list[Decision], claims: list[Cla
         pub = [k for k in sorted(dist, key=lambda k: (dist[k], k)) if graph.funcs[k].public and ".<locals>." not in k]
         for k in pub[:3]:
             f = graph.funcs[k]
-            edge(d.id, node("fn:" + k, "component", f.qualname, where=f"{f.file}:{f.line}"), "affects", "static call graph")
+            edge(d.id, node("fn:" + k, "component", f.qualname, where=f"{f.file}:{f.line}"), "affects", "call graph")
         # justified by
         for r in d.rationale:
             if r.gives_reason:
@@ -63,14 +63,15 @@ def build(art: Artifact, graph: CallGraph, top: list[Decision], claims: list[Cla
         # depends on: nearest other decisions reachable through calls
         starts = [key_of[(o[0], o[1])].key for o in d.observers if (o[0], o[1]) in key_of]
         seen, q, found = set(starts), deque(starts), 0
+        strangers = set().union(*(graph._strangers(s) for s in starts)) if starts else set()
         while q and found < 3:
             for n in sorted(graph.calls.get(q.popleft(), ())):
-                if n in seen:
+                if n in seen or graph.funcs[n].cls in strangers:
                     continue
                 seen.add(n)
                 other = [x for x in home.get(n, []) if x.id != d.id]
                 if other:
-                    edge(d.id, other[0].id, "depends on", "static call graph")
+                    edge(d.id, other[0].id, "depends on", "call graph")
                     found += 1
                 else:
                     q.append(n)

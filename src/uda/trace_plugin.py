@@ -20,6 +20,8 @@ FILES = {k[0] for k in TARGETS}
 LINES = {(os.path.realpath(os.path.join(CFG.get("root", "."), f)), ln): f"{f}:{ln}" for f, a, b in CFG.get("lines", []) for ln in range(a, b + 1)}
 PER_TEST, PER_FUNCTION = 6, 300
 out = {"tests": {}, "calls": [], "lines": [], "errors": {}, "files_loaded": []}
+ROOT = os.path.realpath(CFG.get("root", ".")) + os.sep
+EDGES = set() if CFG.get("edges") else None
 hit, current, counts, real, totals = set(), ["<import>"], {}, {}, {}
 
 
@@ -125,6 +127,15 @@ def tracer(frame, event, arg):
     path = real.get(fn)
     if path is None:
         path = real[fn] = os.path.realpath(fn)
+    if EDGES is not None and path.startswith(ROOT):
+        b = frame.f_back
+        while b is not None:
+            bn = b.f_code.co_filename
+            bp = real.get(bn) or real.setdefault(bn, os.path.realpath(bn))
+            if bp.startswith(ROOT):
+                EDGES.add((bp[len(ROOT):], b.f_code.co_firstlineno, path[len(ROOT):], code.co_firstlineno))
+                break
+            b = b.f_back
     if path not in FILES:
         return None
     key = TARGETS.get((path, code.co_firstlineno))
@@ -226,6 +237,7 @@ def pytest_sessionfinish(session, exitstatus):
     sys.settrace(None)
     out["exit"] = int(exitstatus)
     out["lines"] = sorted(hit)
+    out["edges"] = sorted(EDGES or ())
     for c in out["calls"]:
         for k in ("ret", "exc"):
             if k in c:

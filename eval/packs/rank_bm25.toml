@@ -1,0 +1,23 @@
+[[experiment]]
+title = "Replicate: can a matching document score zero?"
+file = "rank_bm25.py"
+match = "Okapi._calc_idf: formula for idf"
+dimension = "verification"
+concept = "When BM25Okapi's IDF vanishes"
+prior = "The idf line in BM25Okapi._calc_idf"
+minutes = 6
+question = "The corpus is [['cat','sat'], ['dog','ran']] and the query is ['cat']. Only document 0 contains it. How does document 0 score against document 1?"
+action = "Work it out from the formula before you run anything."
+outcome = "You can say when a zero score does not mean 'no match'."
+explain = "With N=2 and freq=1, log(1.5) - log(1.5) = 0. The term is in exactly half the documents, so its weight is zero and the match is invisible. The `idf < 0` floor does not apply, because 0 is not negative."
+hints = ["Put corpus_size=2 and freq=1 into the idf expression."]
+script = """
+import json
+from rank_bm25 import BM25Okapi
+s = BM25Okapi([['cat','sat'], ['dog','ran']]).get_scores(['cat'])
+print(json.dumps({"answer": "higher" if s[0] > s[1] else "equal" if s[0] == s[1] else "lower", "observations": {"scores": s.tolist()}}))
+"""
+[experiment.options]
+higher = "higher"
+equal = "exactly the same"
+lower = "lower"

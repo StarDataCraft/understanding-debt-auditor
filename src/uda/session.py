@@ -11,12 +11,17 @@ from .model import Decision
 EXPECTED_SUCCESS = 0.6        # assumed, not calibrated
 
 
-def candidates(project: str, decisions: dict[str, Decision], exps: list[dict], sealed: dict, store: Store, queue: list[dict]) -> list[dict]:
+def candidates(project: str, decisions: dict[str, Decision], exps: list[dict], sealed: dict, store: Store, queue: list[dict],
+               edges: list[dict] = ()) -> list[dict]:
     due = store.due(project)
     prio = {r["decision"].id: r for r in queue}
     fam_count: dict[str, int] = {}
     for d in decisions.values():
         fam_count[d.family] = fam_count.get(d.family, 0) + 1
+    base_for: dict[str, int] = {}
+    for x in edges:                # A depends on B: learning B first makes A easier
+        if x["type"] == "depends on" and x["from"] in decisions and x["to"] in decisions:
+            base_for[x["to"]] = base_for.get(x["to"], 0) + 1
     out = []
     for e in exps:
         did = e["decision_id"] or sealed[e["id"]].get("decision_id")
@@ -38,6 +43,9 @@ def candidates(project: str, decisions: dict[str, Decision], exps: list[dict], s
         if fam_count[d.family] >= 4:
             mod *= 1.1
             why.append(f"same concept appears {fam_count[d.family]} times here")
+        if n := base_for.get(did, 0):
+            mod *= 1 + 0.1 * min(n, 3)
+            why.append(f"{n} other top decision(s) depend on it")
         if overdue:
             mod *= 1.5
             why.append("a delayed re-test is due")

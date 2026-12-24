@@ -1,0 +1,182 @@
+[
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:96",
+  "decision": "BM25Okapi._calc_idf: formula for idf",
+  "status": "silent",
+  "change": "constant 0.5 → 0.25 in the formula",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:147",
+  "decision": "BM25L._calc_idf: formula for idf",
+  "status": "silent",
+  "change": "constant 0.5 → 0.25 in the formula",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:185",
+  "decision": "BM25Plus._calc_idf: formula for idf",
+  "status": "silent",
+  "change": "`math.log(self.corpus_size + 1) - math.log(freq)`: - → +",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:79",
+  "decision": "BM25Okapi: default epsilon=0.25",
+  "status": "silent",
+  "change": "default epsilon: 0.25 → 0.125",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "rank_bm25",
+  "where": "rank_bm25.py:79",
+  "decision": "BM25Okapi: default k1=1.5",
+  "status": "not-reached",
+  "change": "default k1: 1.5 → 3.0",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "itsdangerous",
+  "where": "src/itsdangerous/timed.py:103",
+  "decision": "TimestampSigner.unsign: rejects sig_error",
+  "status": "silent",
+  "change": "remove the check `sig_error`",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "itsdangerous",
+  "where": "src/itsdangerous/signer.py:231",
+  "decision": "Signer.verify_signature: hides Exception",
+  "status": "not-reached",
+  "change": "let Exception propagate instead of handling it",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "itsdangerous",
+  "where": "src/itsdangerous/timed.py:141",
+  "decision": "TimestampSigner.unsign: rejects age > max_age",
+  "status": "no-effect",
+  "change": "boundary > → >= in `age > max_age`",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "itsdangerous",
+  "where": "src/itsdangerous/timed.py:148",
+  "decision": "TimestampSigner.unsign: rejects age < 0",
+  "status": "no-effect",
+  "change": "boundary < → <= in `age < 0`",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "itsdangerous",
+  "where": "src/itsdangerous/signer.py:28",
+  "decision": "SigningAlgorithm.verify_signature: constant-time comparison hmac.compare_digest",
+  "status": "no-effect",
+  "change": "ordinary `==` instead of constant-time comparison",
+  "result": "argued equivalent",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/_utils.py:77",
+  "decision": "find_ordinal: formula for return value",
+  "status": "silent",
+  "change": "constant 10 → 20 in the formula",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/wait.py:83",
+  "decision": "wait_random: default min=0",
+  "status": "silent",
+  "change": "default min: 0 → 1",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/wait.py:83",
+  "decision": "wait_random: default max=1",
+  "status": "no-effect",
+  "change": "default max: 1 → 2",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/wait.py:187",
+  "decision": "wait_incrementing: default start=0",
+  "status": "no-effect",
+  "change": "default start: 0 → 1",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "tenacity",
+  "where": "tenacity/wait.py:188",
+  "decision": "wait_incrementing: default increment=100",
+  "status": "no-effect",
+  "change": "default increment: 100 → 200",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/__init__.py:814",
+  "decision": "TLRUCache.expire: boundary len(order) > len(items) * self.__HEAP_CLEANUP_FACTOR",
+  "status": "no-effect",
+  "change": "boundary > → >= in `len(order) > len(items) * self.__HEAP_CLEANUP_FACT`",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/__init__.py:708",
+  "decision": "TLRUCache.__HEAP_CLEANUP_FACTOR = 2",
+  "status": "no-effect",
+  "change": "__HEAP_CLEANUP_FACTOR: 2 → 4",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/__init__.py:593",
+  "decision": "TTLCache.__setitem__: boundary expires < prev.expires",
+  "status": "no-effect",
+  "change": "boundary < → <= in `expires < prev.expires`",
+  "result": "argued equivalent",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/func.py:39",
+  "decision": "fifo_cache: default maxsize=128",
+  "status": "no-effect",
+  "change": "default maxsize: 128 → 256",
+  "result": "gap confirmed",
+  "note": ""
+ },
+ {
+  "project": "cachetools",
+  "where": "src/cachetools/func.py:95",
+  "decision": "ttl_cache: default ttl=600",
+  "status": "no-effect",
+  "change": "default ttl: 600 → 1200",
+  "result": "gap confirmed",
+  "note": ""
+ }
+]

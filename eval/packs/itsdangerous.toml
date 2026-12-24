@@ -1,0 +1,30 @@
+[[experiment]]
+title = "Replicate: what does signing hide?"
+file = "src/itsdangerous/url_safe.py"
+match = "len\\(compressed\\)"
+dimension = "epistemic"
+concept = "Signed is not encrypted"
+prior = "None"
+minutes = 4
+question = "You hold a URLSafeSerializer token but not its secret key. What can you do with the payload?"
+action = "Decide what the signature claims and what it does not."
+outcome = "You can separate integrity from confidentiality in this library."
+explain = "The payload is only base64 text, so anyone can read it. Changing it breaks the signature."
+hints = ["Look at dump_payload: is any step keyed?"]
+script = """
+import base64, json
+from itsdangerous import URLSafeSerializer, BadSignature
+tok = URLSafeSerializer('secret').dumps({'user': 7})
+body, sig = tok.split('.')
+read = json.loads(base64.urlsafe_b64decode(body + '=' * (-len(body) % 4)))
+forged = base64.urlsafe_b64encode(b'{"user":8}').decode().rstrip('=') + '.' + sig
+try:
+    URLSafeSerializer('secret').loads(forged); changed = True
+except BadSignature:
+    changed = False
+print(json.dumps({"answer": "read" if read == {'user': 7} and not changed else "both" if changed else "neither", "observations": {"read_without_key": read, "forgery_accepted": changed}}))
+"""
+[experiment.options]
+neither = "neither read nor change it"
+read = "read it, but not change it undetected"
+both = "read it and change it"

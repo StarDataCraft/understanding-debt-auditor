@@ -1,0 +1,26 @@
+[[experiment]]
+title = "Replicate: what does calling backward() twice do?"
+file = "micrograd/engine.py"
+match = "__add__.*accumulates self.grad"
+dimension = "causal"
+concept = "Gradients accumulate until they are reset"
+prior = "Value.__add__ and Value.backward"
+minutes = 5
+question = "a = Value(3.0); b = a + a; b.backward(); b.backward(). What is a.grad?"
+action = "Trace the `+=` lines by hand."
+outcome = "You can explain why training loops call zero_grad()."
+explain = "Each pass adds 2, and backward() resets only the gradient of the node it starts from. So a.grad is 4 without zero_grad()."
+hints = ["What does one backward() leave in a.grad? What resets it?"]
+script = """
+import json
+from micrograd.engine import Value
+a = Value(3.0); b = a + a
+b.backward(); once = a.grad
+b.backward()
+print(json.dumps({"answer": str(int(a.grad)), "observations": {"after_one": once, "after_two": a.grad}}))
+"""
+[experiment.options]
+1 = "1"
+2 = "2"
+4 = "4"
+6 = "6"

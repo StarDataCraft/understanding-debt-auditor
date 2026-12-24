@@ -1,0 +1,23 @@
+{
+ "note": "Simulated answerers, not people.",
+ "knower": {
+  "exercises": 3800,
+  "ends as demonstrated": 0.872,
+  "mean coverage": 0.533
+ },
+ "guesser": {
+  "exercises": 3800,
+  "ends as demonstrated": 0.048,
+  "mean coverage": 0.098
+ },
+ "parrot": {
+  "exercises": 3800,
+  "ends as demonstrated": 0.0,
+  "mean coverage": 0.0
+ },
+ "unsure": {
+  "exercises": 3800,
+  "ends as demonstrated": 0.0,
+  "mean coverage": 0.0
+ }
+}

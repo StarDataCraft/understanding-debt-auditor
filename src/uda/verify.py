@@ -44,7 +44,7 @@ class Runner:
         (work / m.file).write_text(f.text[:m.start] + m.replacement + f.text[m.end:], encoding="utf-8", newline="")
 
     def pytest(self, functions=(), lines=(), mutation: Mutation | None = None, extra_file: tuple[str, str] | None = None,
-               timeout: float | None = None) -> dict:
+               timeout: float | None = None, edges: bool = False) -> dict:
         with sandbox.workspace(self.art.root) as ws:
             work = ws / "work"
             self.apply(work, mutation)
@@ -56,7 +56,7 @@ class Runner:
             if extra_file:
                 (work / extra_file[0]).write_text(extra_file[1], encoding="utf-8")
                 args = [extra_file[0]]
-            cfg = {"root": str(work), "functions": [list(x) for x in functions], "lines": [list(x) for x in lines], "out": str(ws / "tmp" / "trace.json")}
+            cfg = {"root": str(work), "functions": [list(x) for x in functions], "lines": [list(x) for x in lines], "out": str(ws / "tmp" / "trace.json"), "edges": edges}
             cmd = [self.python, "-m", "pytest", "-q", "-p", "uda_trace_plugin", "-p", "no:cacheprovider", "-p", "no:randomly", "-p", "no:xdist", *args]
             res = sandbox.run(ws, cmd, env={"UDA_TRACE": json.dumps(cfg)}, timeout=timeout or self.timeout, allow_weak=self.allow_weak)
             try:
@@ -214,7 +214,7 @@ def baseline(runner: Runner, decisions: list[Decision]) -> dict:
         return {"ok": False, "reason": "The project has no recognisable tests."}
     fns = sorted({tuple(o) for d in decisions for o in d.observers})
     lines = sorted({(d.loc.file, d.loc.line, d.loc.end_line) for d in decisions})
-    one, two = runner.pytest(fns, lines), runner.pytest(fns, lines)
+    one, two = runner.pytest(fns, lines, edges=True), runner.pytest(fns, lines)
     passed = sorted(t for t, o in one["tests"].items() if o == "passed" and two["tests"].get(t) == "passed")
     if not passed:
         msg = next(iter(one["errors"].values()), one["tail"])

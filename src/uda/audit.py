@@ -104,6 +104,8 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
         base = {"ok": False, "reason": "There is no executable source code to test."}
     else:
         base = verify.baseline(runner, chosen)
+    base["edges_added"] = cg.add_observed(base["run"].get("edges", [])) if base["ok"] else 0
+    score.attach_reach(decisions, cg, art.tests)
     verify.verify(runner, chosen, base, progress=progress)
     if execute and any(d.executable for d in chosen):
         base["docs_observed"] = verify.observe_docs(runner, chosen)
@@ -129,11 +131,12 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
         "patch": str(patch.resolve()) if patch else None,
         "counts": {"source_files": len(art.source), "test_files": len(art.tests), "documents": len(art.docs), "functions": len(cg.funcs),
                    "decisions": len(decisions), "claims": len(claims), "measured": sum(bool(d.verification.get("runs")) for d in decisions)},
-        "baseline": {k: base.get(k) for k in ("ok", "reason", "isolation", "note", "nondeterministic_calls", "docs_observed")} | {"passed": len(base.get("passed", []))},
+        "baseline": {k: base.get(k) for k in ("ok", "reason", "isolation", "note", "nondeterministic_calls", "docs_observed", "edges_added")} | {"passed": len(base.get("passed", []))},
         "skipped": art.skipped, "modules": _modules(art, cg, decisions), "decisions": [to_dict(d) for d in decisions], "claims": [to_dict(c) for c in claims],
         "graph": dgraph.build(art, cg, top[:TOP_IN_GRAPH], claims), "experiments": [experiments.as_dict(e) for e in exps],
         "weights": score.WEIGHTS, "factor_meaning": score.FACTOR_MEANING, "evolution": _evolution(prev, decisions),
     }
+    out, sealed = ingest.redact_all(out), ingest.redact_all(sealed)      # traced arguments can hold credentials too
     d = project_dir(name)
     d.mkdir(parents=True, exist_ok=True)
     (d / "sealed_answers.json").write_text(json.dumps(sealed, indent=1), encoding="utf-8")

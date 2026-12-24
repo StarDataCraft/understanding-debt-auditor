@@ -25,7 +25,7 @@ class Assessor:
 
     def plan(self, minutes: int) -> list[dict]:
         q = self.queue()
-        return session.plan(session.candidates(self.project, self.decisions, self.audit["experiments"], self.sealed, self.store, q), minutes)
+        return session.plan(session.candidates(self.project, self.decisions, self.audit["experiments"], self.sealed, self.store, q, self.audit["graph"]["edges"]), minutes)
 
     def exp(self, exp_id: str) -> dict:
         hits = [e for i, e in self.exps.items() if i.startswith(exp_id)]
