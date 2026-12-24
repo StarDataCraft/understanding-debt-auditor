@@ -1,6 +1,6 @@
 # Understanding audit: tenacity
 
-Audited 2026-12-24 14:33 UTC at commit `72a0d432ffbd`.
+Audited 2026-12-24 23:12 UTC at commit `72a0d432ffbd`.
 
 **Provisional.** No understanding evidence has been recorded, so the order below reflects risk in the artifact only. It says nothing about what you know.
 

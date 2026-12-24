@@ -1,6 +1,6 @@
 # Understanding audit: itsdangerous
 
-Audited 2026-12-24 14:31 UTC at commit `672971d66a2e`.
+Audited 2026-12-24 23:11 UTC at commit `672971d66a2e`.
 
 **Provisional.** No understanding evidence has been recorded, so the order below reflects risk in the artifact only. It says nothing about what you know.
 

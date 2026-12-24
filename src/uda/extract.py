@@ -33,6 +33,7 @@ FAMILIES: dict[str, tuple[float, str]] = {
     "flag-default": (0.40, "It switches a behaviour on or off for callers who do not choose."),
     "string-default": (0.40, "Callers inherit this value, and stored data may depend on it."),
     "constant": (0.55, "Several places may depend on this value."),
+    "condition": (0.50, "It decides which path runs. Reversed or incomplete conditions often still look right."),
     "offset": (0.40, "An off-by-one shift here moves every later result by one step."),
     "initial-state": (0.45, "Later updates build on this starting value."),
 }
@@ -75,8 +76,8 @@ def perturb(v):
 
 
 class Extractor:
-    def __init__(self, art: Artifact, graph: CallGraph):
-        self.art, self.graph = art, graph
+    def __init__(self, art: Artifact, graph: CallGraph, conditions: bool = False):
+        self.art, self.graph, self.conditions = art, graph, conditions
         self.out: dict[str, Decision] = {}
         self.seen_spans: set[tuple[str, int, int]] = set()
 
@@ -139,6 +140,13 @@ class Extractor:
             fingerprint=short_hash(ast.dump(holder), n=12),
             executable=f.origin == "file", mutations=mutations, observers=observers)
 
+    def _condition(self, f: PyFile, n: ast.AST, scope) -> None:
+        text = f.src(n.test)
+        if any(isinstance(c, ast.Compare) and type(c.ops[0]) in ORDER_OPS for c in ast.walk(n.test)) or not scope[0]:
+            return
+        self._emit(f, n.test, scope, title=f"{scope[0].qualname}: branches on {' '.join(text.split())[:70]}", node_type="design", family="condition",
+                   mutations=[self._mut(f, n.test, f"not ({text})", f"negate `{' '.join(text.split())[:60]}`", "negate")])
+
     # -- traversal ------------------------------------------------------
     def _file(self, f: PyFile) -> None:
         docstrings = set()
@@ -167,6 +175,8 @@ class Extractor:
                         self._constant(f, n, scope, cls_key)
                     else:
                         self._node(f, n, scope)
+                        if self.conditions and isinstance(n, (ast.If, ast.IfExp, ast.While)):
+                            self._condition(f, n, scope)
                     visit(n, scope, cls_key)
         visit(f.tree, (None, ""), None)
 
@@ -372,5 +382,6 @@ class Extractor:
             return
 
 
-def extract(art: Artifact, graph: CallGraph) -> list[Decision]:
-    return Extractor(art, graph).run()
+def extract(art: Artifact, graph: CallGraph, conditions: bool = False) -> list[Decision]:
+    """`conditions` adds every branch condition. Useful for a patch, far too much for a whole repository."""
+    return Extractor(art, graph, conditions).run()

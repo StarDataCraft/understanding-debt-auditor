@@ -80,14 +80,19 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
         root, changed = apply_patch(root, patch, name)
     art = ingest.load(root, name)
     cg = CallGraph(art)
-    decisions = extract.extract(art, cg)
+    decisions = extract.extract(art, cg, conditions=changed is not None)
     docs.attach_rationale(art, decisions)
     decisions += docs.extract_doc_decisions(art)
     claims = docs.extract_claims(art)
+    unread: list[str] = []
     if changed is not None:
         for d in decisions:
             d.changed_by_patch = bool(changed.get(d.loc.file, set()) & set(range(d.loc.line, d.loc.end_line + 1)))
         decisions = [d for d in decisions if d.changed_by_patch]
+        touched = [f for f in cg.funcs.values() if changed.get(f.file, set()) & set(range(f.node.lineno, f.node.end_lineno + 1))]
+        inner = [f for f in touched if not any(o.file == f.file and o.qualname.startswith(f.qualname + ".") for o in touched)]
+        unread = [f"{f.file}:{f.node.lineno} {f.qualname}" for f in inner
+                  if not any(d.loc.file == f.file and f.node.lineno <= d.loc.line <= f.node.end_lineno for d in decisions)]
         claims = [c for c in claims if c.loc.line in changed.get(c.loc.file, set())]
     score.attach_reach(decisions, cg, art.tests)
     score.score(decisions, cg, draws=1)                 # provisional order decides what gets measured
@@ -101,7 +106,7 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
     if not execute:
         base = {"ok": False, "reason": "Execution was turned off for this audit."}
     elif not any(d.executable for d in chosen):
-        base = {"ok": False, "reason": "There is no executable source code to test."}
+        base = {"ok": False, "reason": "UDA recognised no decision that it can test here."}
     else:
         base = verify.baseline(runner, chosen)
     base["edges_added"] = cg.add_observed(base["run"].get("edges", [])) if base["ok"] else 0
@@ -132,7 +137,7 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
         "counts": {"source_files": len(art.source), "test_files": len(art.tests), "documents": len(art.docs), "functions": len(cg.funcs),
                    "decisions": len(decisions), "claims": len(claims), "measured": sum(bool(d.verification.get("runs")) for d in decisions)},
         "baseline": {k: base.get(k) for k in ("ok", "reason", "isolation", "note", "nondeterministic_calls", "docs_observed", "edges_added")} | {"passed": len(base.get("passed", []))},
-        "skipped": art.skipped, "modules": _modules(art, cg, decisions), "decisions": [to_dict(d) for d in decisions], "claims": [to_dict(c) for c in claims],
+        "unrecognised_changes": unread, "skipped": art.skipped, "modules": _modules(art, cg, decisions), "decisions": [to_dict(d) for d in decisions], "claims": [to_dict(c) for c in claims],
         "graph": dgraph.build(art, cg, top[:TOP_IN_GRAPH], claims), "experiments": [experiments.as_dict(e) for e in exps],
         "weights": score.WEIGHTS, "factor_meaning": score.FACTOR_MEANING, "evolution": _evolution(prev, decisions),
     }

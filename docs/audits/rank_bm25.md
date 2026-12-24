@@ -1,6 +1,6 @@
 # Understanding audit: rank_bm25
 
-Audited 2026-12-24 14:30 UTC at commit `47aa3ddf8dc1`.
+Audited 2026-12-24 23:10 UTC at commit `47aa3ddf8dc1`.
 
 **Provisional.** No understanding evidence has been recorded, so the order below reflects risk in the artifact only. It says nothing about what you know.
 

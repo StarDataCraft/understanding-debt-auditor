@@ -1,6 +1,6 @@
 # Understanding audit: micrograd
 
-Audited 2026-12-24 14:30 UTC at commit `7bc720e951fe`.
+Audited 2026-12-24 23:10 UTC at commit `7bc720e951fe`.
 
 **Provisional.** No understanding evidence has been recorded, so the order below reflects risk in the artifact only. It says nothing about what you know.
 
@@ -208,8 +208,8 @@ flowchart LR
   n22[["Neuron.__repr__"]]
   n23[["draw_dot"]]
   n24[["Module.zero_grad"]]
-  n25["random (standard library)"]
-  n26["numpy"]
+  n25["numpy"]
+  n26["random (standard library)"]
   n27(["test_gradient'-1.5-2.0-deep'"])
   n28(["test_gradient'-1.5-2.0-relu'"])
   n29[["Value.__add__"]]
@@ -241,7 +241,7 @@ flowchart LR
   n8 -->|depends on| n25
   n8 -->|depends on| n26
   n9 -->|affects| n21
-  n9 -->|depends on| n25
+  n9 -->|depends on| n26
   n10 -->|affects| n17
   n10 -->|depends on| n1
   n11 -->|affects| n19

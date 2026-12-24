@@ -30,7 +30,7 @@ def payload(a: Assessor) -> dict:
                      "siblings": [{"id": s.id, "where": str(s.loc), "title": s.title, "status": s.risk["verification_status"]} for s in r["siblings"]]})
     au = a.audit
     return {"project": au["project"], "created": when(au["created"]), "provenance": au["provenance"], "counts": au["counts"], "baseline": au["baseline"],
-            "skipped": au["skipped"], "modules": au["modules"], "queue": rows, "claims": au["claims"], "graph": au["graph"],
+            "skipped": au["skipped"], "unrecognised": au.get("unrecognised_changes", []), "modules": au["modules"], "queue": rows, "claims": au["claims"], "graph": au["graph"],
             "experiments": [a.view(e) for e in au["experiments"]], "weights": au["weights"], "factor_meaning": au["factor_meaning"], "evolution": au["evolution"],
             "attempts": [{k: v for k, v in x.items() if k not in ("fingerprint",)} | {"when": when(x["ts"]), "title": a.decisions[x["decision_id"]].title
                           if x["decision_id"] in a.decisions else "(decision no longer in the project)"} for x in a.store.attempts(au["project"])],
@@ -62,6 +62,9 @@ def markdown(a: Assessor, top: int = 10) -> str:
     if p["supplied_tests"]:
         L += ["- The tests used were supplied for this audit and are not part of the project."]
     L += [f"- {STATUS_TEXT[k].capitalize()}: {v}" for k, v in sorted(st.items(), key=lambda kv: -kv[1])] + [""]
+    if a.audit.get("unrecognised_changes"):
+        L += ["## Changed code to read yourself", "", "The patch changes these functions, but UDA recognised no decision in the changed lines.", ""]
+        L += [f"- `{x}`" for x in a.audit["unrecognised_changes"]] + [""]
     L += ["## What to look at first", "", "| # | Decision | Where | Artifact risk (rank range) | Do the tests protect it? | Stated reason |", "|--|--|--|--|--|--|"]
     for i, r in enumerate(p["queue"][:top], 1):
         more = f" (+{len(r['siblings'])} similar)" if r["siblings"] else ""

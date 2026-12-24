@@ -155,6 +155,26 @@ def test_patch_audit_covers_only_added_lines(home, shop, tmp_path):
     assert "def tip" not in (Path(shop) / "shop/price.py").read_text()
 
 
+def test_patch_without_a_recognised_decision_says_so(home, shop, tmp_path):
+    p = tmp_path / "y.diff"
+    old = (Path(shop) / "shop/price.py").read_text().splitlines(True)
+    new = [ln.replace("return self.bonus * years", "return years * self.bonus") for ln in old]
+    import difflib
+    p.write_text("".join(difflib.unified_diff(old, new, "a/shop/price.py", "b/shop/price.py")))
+    au = A.run_audit(shop, name="patched2", patch=p)
+    assert au["decisions"] == [] and [x.split()[-1] for x in au["unrecognised_changes"]] == ["Pricer.loyalty"]
+
+
+def test_patch_conditions_are_decisions(home, shop, tmp_path):
+    import difflib
+    old = (Path(shop) / "shop/price.py").read_text().splitlines(True)
+    new = [ln.replace("return self.bonus * years", "return 0 if years is None else self.bonus * years") for ln in old]
+    p = tmp_path / "z.diff"
+    p.write_text("".join(difflib.unified_diff(old, new, "a/shop/price.py", "b/shop/price.py")))
+    d, = A.run_audit(shop, name="patched3", patch=p)["decisions"]
+    assert d["family"] == "condition" and d["verification"]["status"] == "silent"
+
+
 def test_evolution_and_stale_evidence(home, tmp_path, clock):
     from conftest import FILES
     root = write(tmp_path / "evo", FILES)

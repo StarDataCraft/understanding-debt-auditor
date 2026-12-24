@@ -159,7 +159,7 @@ def run(args) -> int | None:
     if c == "audit":
         tty = sys.stderr.isatty()
         prog = (lambda i, n, t: print(f"\r  testing change {i}/{n}  {t[:60]:<60}", end="", file=sys.stderr)) if tty else (lambda *_: None)
-        au = A.run_audit(args.path, name=args.name, python=args.python, budget=args.budget, execute=not args.no_exec, allow_weak=args.allow_weak_isolation,
+        au = A.run_audit(args.path, name=args.name, python=os.path.abspath(args.python), budget=args.budget, execute=not args.no_exec, allow_weak=args.allow_weak_isolation,
                          patch=args.patch, supplied_tests=args.with_tests, packs=args.pack, test_args=tuple(args.test_arg), progress=prog)
         if tty:
             print(file=sys.stderr)
@@ -168,6 +168,10 @@ def run(args) -> int | None:
         print(f"Baseline: {b['passed']} tests pass ({b['isolation']} isolation)" if b["ok"] else f"Baseline: not available. {b['reason']}")
         if b.get("note"):
             print(b["note"])
+        if au["unrecognised_changes"]:
+            print("The patch also changes code in which UDA recognised no decision. Read these yourself:")
+            for x in au["unrecognised_changes"]:
+                print(f"  {x}")
         if e := au["evolution"]:
             print(f"Since the last audit: {len(e['added'])} added, {len(e['removed'])} removed, {len(e['code_changed'])} changed")
         print()
