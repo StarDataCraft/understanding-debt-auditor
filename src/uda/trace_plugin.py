@@ -82,6 +82,41 @@ def nums(v):
     return None
 
 
+def leaves(v, path="result", depth=0, acc=None):
+    """Named numbers inside a result, e.g. {"self.idf['is']": 0.109}. Bounded in size and depth."""
+    acc = {} if acc is None else acc
+    t = type(v)
+    if len(acc) >= 120:
+        return acc
+    if t in (int, float):
+        acc[path] = round(float(v), 10)
+    elif depth > 3:
+        pass
+    elif t.__module__.split(".")[0] == "numpy" and hasattr(v, "ravel"):
+        try:
+            if v.ndim <= 1:
+                for i, x in enumerate(v.ravel()[:40].tolist()):
+                    leaves(x, f"{path}[{i}]" if v.ndim else path, depth + 1, acc)
+        except Exception:
+            pass
+    elif t is dict:
+        for k, x in list(v.items())[:60]:
+            if type(k) in (str, int, bytes):
+                leaves(x, f"{path}[{k!r}]"[:120], depth + 1, acc)
+    elif t in (list, tuple):
+        for i, x in enumerate(v[:40]):
+            leaves(x, f"{path}[{i}]", depth + 1, acc)
+    elif depth <= 1:
+        try:
+            st = object.__getattribute__(v, "__dict__")
+        except Exception:
+            return acc
+        if type(st) is dict:
+            for k, x in list(st.items())[:20]:
+                leaves(x, f"{path}.{k}", depth + 1, acc)
+    return acc
+
+
 def tracer(frame, event, arg):
     if event != "call":
         return None
@@ -125,7 +160,9 @@ def tracer(frame, event, arg):
                 else:
                     rec["ret"] = show(a)
                     rec["num"] = nums(a)
+                    rec["leaves"] = leaves(a)
                     if a is None and "self" in fr.f_locals:
+                        rec["leaves"] = leaves(fr.f_locals["self"], "self")
                         rec["ret"] = "None; self is now " + show(fr.f_locals["self"], 0)[:1200]
         return local
     return local
