@@ -87,7 +87,7 @@ def _role(rel: str) -> str:
     if any(p in ("tests", "test", "testing") for p in parts[:-1]) or re.match(r"test_.*|.*_test\.py|conftest\.py", name):
         return "test"
     if name in ("setup.py", "conf.py", "noxfile.py", "version.py", "_version.py") or \
-            any(p in ("docs", "doc", "examples", "example", "benchmarks", "scripts", "tools") for p in parts[:-1]):
+            any(p.startswith(".") for p in parts[:-1]) or any(p in ("docs", "doc", "examples", "example", "benchmarks", "scripts", "tools") for p in parts[:-1]):
         return "support"
     return "source"
 

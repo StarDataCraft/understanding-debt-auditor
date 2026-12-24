@@ -134,13 +134,28 @@ def _seen(c: dict) -> str:
 def stable_calls(a: dict, b: dict) -> dict[tuple, dict]:
     """Calls whose inputs and results agree across two unchanged runs."""
     other = {_key(c): c for c in b["calls"]}
-    return {_key(c): c for c in a["calls"] if _key(c) in other and _seen(c) == _seen(other[_key(c)]) and c["args"] == other[_key(c)]["args"]
-            and "(did not return)" != _seen(c)}
+    out = {}
+    for c in a["calls"]:
+        o = other.get(_key(c))
+        if not o or _seen(c) != _seen(o) or c["args"] != o["args"] or _seen(c) == "(did not return)":
+            continue
+        x, y = c.get("leaves") or {}, o.get("leaves") or {}
+        # Clock readings and the like can hide deep inside an object; keep only values that repeat.
+        out[_key(c)] = {**c, "leaves": {k: v for k, v in x.items() if y.get(k) == v}}
+    return out
 
 
 def without(text: str, name: str) -> str:
     """Drop `name=value` from printed object state: the changed attribute itself is not an effect."""
     return re.sub(rf"\b_*{re.escape(name)}=(?:'[^']*'|\"[^\"]*\"|[^,()\[\]]*)(?:, )?", "", text) if name else text
+
+
+def _literal(text: str):
+    import ast
+    try:
+        return ast.literal_eval(text)
+    except (ValueError, SyntaxError):
+        return None
 
 
 def relation(base: dict, new: dict, name: str = "") -> str:
@@ -149,7 +164,7 @@ def relation(base: dict, new: dict, name: str = "") -> str:
         return "same" if be and base["exc"] == new["exc"] else "raises"
     if be:
         return "stops raising"
-    if _seen(base) == _seen(new) or "self is now" in _seen(base) and without(_seen(base), name) == without(_seen(new), name):
+    if _seen(base) == _seen(new) or "(" in _seen(base) and without(_seen(base), name) == without(_seen(new), name):
         return "same"
     x, y = base.get("num"), new.get("num")
     if x and y and len(x) == len(y):
@@ -158,27 +173,33 @@ def relation(base: dict, new: dict, name: str = "") -> str:
     return "different"
 
 
-def leaf_changes(a: dict, b: dict, name: str = "") -> list[dict]:
-    """Per-value comparison, leaving out the attribute that was edited directly."""
+def leaf_changes(a: dict, b: dict, name: str = "", edit: tuple = (None, None)) -> list[dict]:
+    """Per-value comparison, leaving out places that merely store the edited value."""
     x, y = a.get("leaves") or {}, b.get("leaves") or {}
     own = re.compile(rf"^self\._*{re.escape(name)}$") if name else None
     out = []
     for k in x:
-        if k in y and not (own and own.match(k)):
+        stored = edit[0] is not None and x[k] == edit[0] and y.get(k) == edit[1]
+        if k in y and not (own and own.match(k)) and not stored:
             rel = "same" if x[k] == y[k] else "higher" if y[k] > x[k] else "lower" if y[k] < x[k] else "different"
             out.append({"path": k, "before": x[k], "after": y[k], "relation": rel})
     return out
 
 
-def compare(stable: dict[tuple, dict], mutant: dict, name: str = "") -> list[dict]:
+def compare(stable: dict[tuple, dict], mutant: dict, name: str = "", m: Mutation | None = None) -> list[dict]:
     """Pair traced calls. Only the same position in the same test is compared."""
     new = {_key(c): c for c in mutant["calls"]}
+    edit = (_literal(m.original), _literal(m.replacement)) if m and m.kind == "value" and name else (None, None)
+    if not all(isinstance(v, (int, float)) for v in edit):
+        edit = (None, None)
     out = []
     for k, c in stable.items():
         if k in new:
-            rel, lv = relation(c, new[k], name), leaf_changes(c, new[k], name)
+            rel, lv = relation(c, new[k], name), leaf_changes(c, new[k], name, edit)
             if rel == "same" and any(x["relation"] != "same" for x in lv):
                 rel = "different"            # the printed form was truncated before the change
+            if edit[0] is not None and rel == "different" and c.get("leaves") and "self is now" in _seen(c) and all(x["relation"] == "same" for x in lv):
+                rel = "same"
             near = {re.sub(r"\[[^\]]*\]$", "", x["path"]) for x in lv if x["relation"] != "same"}
             # An unchanged value is only an interesting question beside ones that changed.
             lv = [x for x in lv if x["relation"] != "same"] + [x for x in lv if x["relation"] == "same" and
@@ -234,7 +255,7 @@ def observe_docs(runner: Runner, decisions: list[Decision], workers: int = 2) ->
     def one(job):
         d, m = job
         res = runner.pytest([tuple(o) for o in d.observers], (), m, extra_file=probe, timeout=60)
-        return d, m, compare(stable, res, d.name)
+        return d, m, compare(stable, res, d.name, m)
 
     jobs = [(d, m) for d in todo for m in d.mutations[:2] if any("|".join(map(str, o)) in called for o in d.observers)]
     n = 0
@@ -253,6 +274,8 @@ def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int =
     if not base["ok"]:
         for d in decisions:
             d.verification = {"status": "unknown", "detail": base["reason"]}
+        return
+    if not decisions:
         return
     loaded = set(base["run"]["files_loaded"])
 
@@ -279,7 +302,7 @@ def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int =
             progress(done, len(jobs), d.title)
             fails = sorted(t for t in base["passed"] if res["tests"].get(t) != "passed")
             broke = res["timed_out"] or res.get("collection_failed") or (not res["tests"] and bool(base["passed"]))
-            pairs = compare(base["stable"], res, d.name)
+            pairs = compare(base["stable"], res, d.name, m)
             changed = [p for p in pairs if p["relation"] != "same"]
             ran = reached(d, base)
             if broke:

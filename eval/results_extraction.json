@@ -1,0 +1,103 @@
+{
+ "rank_bm25": {
+  "split": "development",
+  "listed": 12,
+  "extracted": 30,
+  "queue": 19,
+  "found anywhere": 0.92,
+  "UDA@10": 0.58,
+  "consequence only@10": 0.42,
+  "reach only@10": 0.75,
+  "complexity only@10": 0.25,
+  "random@10": 0.47,
+  "UDA@20": 0.92,
+  "consequence only@20": 0.92,
+  "reach only@20": 0.92,
+  "complexity only@20": 0.92,
+  "random@20": 0.92,
+  "missed": [
+   "BM25Okapi._calc_idf: floor depends on corpus average"
+  ]
+ },
+ "micrograd": {
+  "split": "development",
+  "listed": 10,
+  "extracted": 24,
+  "queue": 23,
+  "found anywhere": 0.9,
+  "UDA@10": 0.4,
+  "consequence only@10": 0.4,
+  "reach only@10": 0.4,
+  "complexity only@10": 0.2,
+  "random@10": 0.42,
+  "UDA@20": 0.8,
+  "consequence only@20": 0.8,
+  "reach only@20": 0.8,
+  "complexity only@20": 0.7,
+  "random@20": 0.79,
+  "missed": [
+   "MLP.__init__: last layer linear"
+  ]
+ },
+ "itsdangerous": {
+  "split": "development",
+  "listed": 12,
+  "extracted": 41,
+  "queue": 39,
+  "found anywhere": 0.83,
+  "UDA@10": 0.42,
+  "consequence only@10": 0.5,
+  "reach only@10": 0.17,
+  "complexity only@10": 0.17,
+  "random@10": 0.22,
+  "UDA@20": 0.5,
+  "consequence only@20": 0.58,
+  "reach only@20": 0.42,
+  "complexity only@20": 0.42,
+  "random@20": 0.43,
+  "missed": [
+   "Signer.derive_key: no derivation mode",
+   "Signer.derive_key: django-concat construction"
+  ]
+ },
+ "tenacity": {
+  "split": "held_out",
+  "listed": 12,
+  "extracted": 100,
+  "queue": 80,
+  "found anywhere": 1.0,
+  "UDA@10": 0.17,
+  "consequence only@10": 0.17,
+  "reach only@10": 0.25,
+  "complexity only@10": 0.0,
+  "random@10": 0.13,
+  "UDA@20": 0.42,
+  "consequence only@20": 0.33,
+  "reach only@20": 0.42,
+  "complexity only@20": 0.08,
+  "random@20": 0.26,
+  "missed": []
+ },
+ "cachetools": {
+  "split": "held_out",
+  "listed": 12,
+  "extracted": 83,
+  "queue": 59,
+  "found anywhere": 0.75,
+  "UDA@10": 0.25,
+  "consequence only@10": 0.33,
+  "reach only@10": 0.17,
+  "complexity only@10": 0.17,
+  "random@10": 0.13,
+  "UDA@20": 0.5,
+  "consequence only@20": 0.42,
+  "reach only@20": 0.5,
+  "complexity only@20": 0.33,
+  "random@20": 0.25,
+  "missed": [
+   "LFUCache.__setitem__: new items start at count 1",
+   "LRUCache.__getitem__: reads refresh recency",
+   "TTLCache.__setitem__: ttl from write time"
+  ]
+ }
+}

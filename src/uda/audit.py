@@ -95,7 +95,9 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
     runner = verify.Runner(art, python, allow_weak, test_args)
     if supplied_tests:
         runner.supplied_tests = ("test_uda_supplied.py", supplied_tests.read_text(encoding="utf-8"))
-    chosen = decisions[:budget]
+    # Only decisions UDA can change use up the measuring budget.
+    can = [d for d in decisions if d.executable and d.mutations]
+    chosen = can[:budget]
     if not execute:
         base = {"ok": False, "reason": "Execution was turned off for this audit."}
     elif not any(d.executable for d in chosen):
@@ -105,10 +107,12 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
     verify.verify(runner, chosen, base, progress=progress)
     if execute and any(d.executable for d in chosen):
         base["docs_observed"] = verify.observe_docs(runner, chosen)
-    for d in decisions[budget:]:
+    skipped_by_budget = {d.id for d in can[budget:]}
+    verify.verify(runner, [d for d in decisions if d not in chosen and d.id not in skipped_by_budget], base)
+    for d in can[budget:]:
         d.verification = {"status": "unknown", "detail": f"Not measured: outside the budget of {budget} decisions."}
     score.score(decisions, cg)
-    exps, sealed = experiments.generate(art, cg, decisions[:budget])
+    exps, sealed = experiments.generate(art, cg, decisions[:max(budget, 60)])
     for p in packs:
         e, s = experiments.load_pack(p, decisions)
         exps, sealed = exps + e, sealed | s
