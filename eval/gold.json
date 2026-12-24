@@ -1,0 +1,74 @@
+{
+ "_note": "Decisions an expert reader would want surfaced. Written by the tool's author (an AI model, Claude) from reading source BEFORE the extractor existed. Single rater; not independent ground truth. 'line' is a regex matched against the source line inside 'symbol'.",
+ "splits": {"development": ["rank_bm25","micrograd","itsdangerous"], "held_out": ["tenacity","cachetools"]},
+ "projects": {
+  "rank_bm25": [
+   ["rank_bm25.py","BM25Okapi.__init__","k1=1.5","term-frequency saturation"],
+   ["rank_bm25.py","BM25Okapi.__init__","b=0\\.75","length normalisation"],
+   ["rank_bm25.py","BM25Okapi.__init__","epsilon=0\\.25","IDF floor factor"],
+   ["rank_bm25.py","BM25Okapi._calc_idf","corpus_size - freq \\+ 0\\.5","smoothing in IDF"],
+   ["rank_bm25.py","BM25Okapi._calc_idf","if idf < 0","which terms get floored"],
+   ["rank_bm25.py","BM25Okapi._calc_idf","eps = self\\.epsilon","floor depends on corpus average"],
+   ["rank_bm25.py","BM25.get_top_n","assert self\\.corpus_size","corpus alignment assumption"],
+   ["rank_bm25.py","BM25.get_top_n","argsort","ranking order and ties"],
+   ["rank_bm25.py","BM25Plus.__init__","delta=1","lower bound on TF"],
+   ["rank_bm25.py","BM25L.__init__","delta=0\\.5","long document correction"],
+   ["rank_bm25.py","BM25L._calc_idf","corpus_size \\+ 1","different IDF from Okapi"],
+   ["rank_bm25.py","BM25._tokenize_corpus","Pool\\(","multiprocess tokenizer must be picklable"]
+  ],
+  "micrograd": [
+   ["micrograd/engine.py","Value.__add__","self\\.grad \\+= out\\.grad","accumulate, do not overwrite"],
+   ["micrograd/engine.py","Value.backward","reversed\\(topo\\)","reverse topological order"],
+   ["micrograd/engine.py","Value.backward","self\\.grad = 1","seed gradient"],
+   ["micrograd/engine.py","Value.relu","out\\.data > 0","subgradient at zero"],
+   ["micrograd/engine.py","Value.relu","0 if self\\.data < 0","relu definition"],
+   ["micrograd/engine.py","Value.__pow__","assert isinstance","constant exponent only"],
+   ["micrograd/engine.py","Value.__pow__","other \\* self\\.data","power rule"],
+   ["micrograd/nn.py","Module.zero_grad","p\\.grad = 0","gradients must be reset"],
+   ["micrograd/nn.py","Neuron.__init__","random\\.uniform","weight init range"],
+   ["micrograd/nn.py","MLP.__init__","nonlin=i!=len","last layer linear"]
+  ],
+  "itsdangerous": [
+   ["src/itsdangerous/signer.py","_lazy_sha1","hashlib\\.sha1","SHA-1 default digest"],
+   ["src/itsdangerous/signer.py","Signer","default_key_derivation","key derivation scheme"],
+   ["src/itsdangerous/signer.py","SigningAlgorithm.verify_signature","compare_digest","constant-time comparison"],
+   ["src/itsdangerous/signer.py","Signer.__init__","salt: .*itsdangerous\\.Signer","context separation"],
+   ["src/itsdangerous/signer.py","Signer.__init__","self\\.sep in _base64_alphabet","separator ambiguity"],
+   ["src/itsdangerous/signer.py","Signer.derive_key","== \"none\"","no derivation mode"],
+   ["src/itsdangerous/signer.py","Signer.derive_key","b\"signer\"","django-concat construction"],
+   ["src/itsdangerous/signer.py","Signer.verify_signature","reversed\\(self\\.secret_keys\\)","key rotation order"],
+   ["src/itsdangerous/timed.py","TimestampSigner.unsign","age > max_age","expiry boundary"],
+   ["src/itsdangerous/timed.py","TimestampSigner.unsign","age < 0","future timestamps rejected"],
+   ["src/itsdangerous/timed.py","TimedSerializer.loads","except SignatureExpired","expired stops fallback"],
+   ["src/itsdangerous/url_safe.py","URLSafeSerializerMixin.dump_payload","len\\(compressed\\)","compression threshold"]
+  ],
+  "tenacity": [
+   ["tenacity/__init__.py","BaseRetrying.__init__","stop: \"StopBaseT\" = stop_never","retries forever by default"],
+   ["tenacity/__init__.py","BaseRetrying.__init__","wait: \"WaitBaseT\" = wait_none","no backoff by default"],
+   ["tenacity/__init__.py","BaseRetrying.__init__","retry: \"RetryBaseT\" =","retries any Exception"],
+   ["tenacity/__init__.py","BaseRetrying.__init__","reraise: bool = False","wraps errors in RetryError"],
+   ["tenacity/_utils.py","","MAX_WAIT =","effectively unbounded wait"],
+   ["tenacity/stop.py","stop_after_attempt.__call__","attempt_number >=","attempt boundary"],
+   ["tenacity/stop.py","stop_after_delay.__call__","seconds_since_start >=","delay can be exceeded"],
+   ["tenacity/wait.py","wait_exponential.__call__","> math\\.log","overflow shortcut"],
+   ["tenacity/wait.py","wait_exponential.__call__","exponent = ","first wait uses 2**0"],
+   ["tenacity/wait.py","wait_exponential.__init__","exp_base: float = 2","growth rate"],
+   ["tenacity/wait.py","wait_random_exponential.__call__","random\\.uniform","full jitter"],
+   ["tenacity/wait.py","wait_exponential_jitter.__init__","jitter: .*= 1","jitter magnitude"]
+  ],
+  "cachetools": [
+   ["src/cachetools/__init__.py","Cache.__setitem__","self\\.__currsize \\+ 1 > maxsize","eviction trigger"],
+   ["src/cachetools/__init__.py","Cache.__setitem__","itemsize > maxsize","oversized values raise"],
+   ["src/cachetools/__init__.py","Cache.__init__","maxsize < 0","negative size rejected"],
+   ["src/cachetools/__init__.py","LFUCache.__setitem__","link\\.count != 1","new items start at count 1"],
+   ["src/cachetools/__init__.py","LRUCache.__getitem__","move_to_end","reads refresh recency"],
+   ["src/cachetools/__init__.py","RRCache.__init__","choice=random\\.choice","eviction randomness"],
+   ["src/cachetools/__init__.py","TTLCache.__init__","timer=time\\.monotonic","clock choice"],
+   ["src/cachetools/__init__.py","TTLCache.__getitem__","self\\.timer\\(\\) < link\\.expires","expiry boundary"],
+   ["src/cachetools/__init__.py","TTLCache.__setitem__","expires = time \\+","ttl from write time"],
+   ["src/cachetools/__init__.py","TTLCache.__setitem__","expires < prev\\.expires","non-decreasing expiry invariant"],
+   ["src/cachetools/func.py","ttl_cache","ttl=600","decorator TTL default"],
+   ["src/cachetools/func.py","lru_cache","maxsize=128","decorator size default"]
+  ]
+ }
+}
