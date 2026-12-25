@@ -28,10 +28,16 @@ def _code(text: str) -> str:
 
 
 def edits(a: Assessor, limit: int = 4) -> list[dict]:
+    if limit < 1 or limit > 4:
+        raise ValueError("Show between 1 and 4 edits.")
     files = {f.path: f for f in runner_of(a.audit).art.py}
     out, seen = [], set()
     for d in a.decisions.values():
-        for r in d.verification.get("runs", []):
+        runs = d.verification.get("runs", [])
+        if not runs and d.verification.get("status") == "not-reached":
+            # No test imports the file, so no run was needed: every edit to it goes unnoticed.
+            runs = [{"mutation": m.id, "status": "not-reached"} for m in d.mutations[:2]]
+        for r in runs:
             m = next(m for m in d.mutations if m.id == r["mutation"])
             diff = _line_diff(m, files[m.file])
             if diff in seen:
@@ -61,8 +67,8 @@ def _verdict(e: dict) -> str:
     return "**Missed.** The tests run this line and saw no difference. Either a test is missing, or the two versions really do behave the same. Which is it?"
 
 
-def markdown(a: Assessor) -> str:
-    au, pick = a.audit, edits(a)
+def markdown(a: Assessor, limit: int = 4) -> str:
+    au, pick = a.audit, edits(a, limit)
     unread = au.get("unrecognised_changes") or []
     L = [MARK]
     if pick:
@@ -71,6 +77,8 @@ def markdown(a: Assessor) -> str:
               f"Each edit below changes one line {'that this pull request adds' if au['patch'] else 'of this project'}. "
               f"UDA made {'it' if n == 1 else 'each one'} in a separate copy and ran the {au['baseline']['passed']} tests that pass today. "
               "Decide before you open the answer. Any number can be right, including none.", ""]
+        if skipped := au["baseline"].get("skipped"):
+            L += [f"{skipped} more test{'s were' if skipped != 1 else ' was'} skipped in the sandbox. An edit that only skipped tests would catch counts as missed here.", ""]
         for k, e in zip("ABCD", pick):
             L += [f"**{k}.** {_code(e['where'])}", "", _fence(e["diff"], "diff"), ""]
         L += ["<details>", "<summary>Show the answer</summary>", ""]

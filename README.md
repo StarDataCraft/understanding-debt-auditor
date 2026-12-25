@@ -49,7 +49,7 @@ Evidence is stored in `~/.uda/evidence.db` (set `UDA_HOME` to change this). Noth
 
 Copy [examples/understanding.yml](examples/understanding.yml) to `.github/workflows/` in your project. Each pull request then gets one comment: up to four real one-line edits to the new code, and the question of which ones your tests would miss. The answer is folded. It never blocks a merge and records nothing about the reader. [See a real one](docs/audits/tenacity-pull-request-question.md), made from an upstream tenacity commit.
 
-Locally, `uda audit REPO --patch change.diff` followed by `uda question` prints the same text. The script behind the action was run locally on a real commit; the action itself has not yet run on GitHub.
+Locally, `uda audit REPO --patch change.diff` followed by `uda question` prints the same text. The action runs on this repository's own pull requests; [pull request 1](https://github.com/StarDataCraft/understanding-debt-auditor/pull/1) shows the comment. Tests that are skipped in the sandbox cannot catch anything, and the comment says how many there were.
 
 ## What it reads
 

@@ -232,3 +232,27 @@ def test_question_cannot_be_escaped_by_project_text():
     from uda.question import _code, _fence
     assert _fence("a ``` b").startswith("````\n") and _fence("x").startswith("```\n")
     assert _code("a`b\n@user") == "`a'b @user`"
+
+
+def test_question_covers_files_that_no_test_imports(home, tmp_path):
+    from uda.question import markdown
+    root = write(tmp_path / "alone", {"used.py": "X = 1\n", "lonely.py": "def f(k=3):\n    return k\n", "tests/test_used.py": "import used\ndef test_x():\n    assert used.X\n"})
+    text = markdown(Assessor(A.run_audit(root, name="alone"), Store(":memory:")))
+    assert "lonely.py:1" in text and "No test runs this line" in text
+
+
+def test_question_limit(a):
+    from uda.question import edits
+    assert len(edits(a, 1)) == 1 and edits(a, 1)[0]["missed"]
+
+
+def test_import_inside_a_test_counts_as_tested(home, tmp_path):
+    root = write(tmp_path / "late", {"late.py": "def f(k=3):\n    return k\n", "tests/test_late.py": "def test_x():\n    from late import f\n    assert f() == 3\n"})
+    a = Assessor(A.run_audit(root, name="late"), Store(":memory:"))
+    assert by(a, name="k").verification["status"] == "detected"
+
+
+def test_question_says_when_tests_were_skipped(home, tmp_path):
+    from uda.question import markdown
+    root = write(tmp_path / "skips", {"m.py": "def f(k=3):\n    return k\n", "tests/test_m.py": "import m, pytest\ndef test_a():\n    m.f()\n@pytest.mark.skip\ndef test_b():\n    assert m.f() == 3\n"})
+    assert "1 more test was skipped" in markdown(Assessor(A.run_audit(root, name="skips"), Store(":memory:")))

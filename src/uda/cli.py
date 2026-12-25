@@ -116,7 +116,7 @@ def build() -> argparse.ArgumentParser:
     cmd("evidence", "what has been demonstrated, and what is due for a re-test")
     cmd("graph", "print the decision graph as Mermaid")
     cmd("report", "write the audit as HTML or Markdown", A_("--out", type=Path, required=True))
-    cmd("question", "one question about the audited change, as Markdown for a pull request", A_("--out", type=Path))
+    cmd("question", "one question about the audited change, as Markdown for a pull request", A_("--out", type=Path), A_("--limit", type=int, default=4, help="how many edits to show, 1 to 4"))
     cmd("serve", "open the local interface", A_("--port", type=int, default=8765))
     cmd("challenge", "optional: ask a model for questions about a decision", A_("ref"), A_("--llm-url", required=True), A_("--llm-model", required=True), A_("--allow-remote-llm", action="store_true"))
     cmd("doctor", "check what the sandbox really blocks", A_("--allow-weak-isolation", action="store_true"))
@@ -258,7 +258,7 @@ def run(args) -> int | None:
         print(f"Wrote {args.out}")
     elif c == "question":
         from .question import markdown
-        text = markdown(a)
+        text = markdown(a, args.limit)
         if args.out:
             args.out.write_text(text, encoding="utf-8")
             print(f"Wrote {args.out}")
