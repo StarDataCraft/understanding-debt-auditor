@@ -225,16 +225,22 @@ def pytest_collectreport(report):
         out["collection_failed"] = True
 
 
+def note_loaded():
+    """Project files imported so far, from the copy. Called again at the end, because tests may import late."""
+    root = os.path.realpath(CFG.get("root", "."))
+    now = {os.path.relpath(os.path.realpath(m.__file__), root) for m in list(sys.modules.values())
+           if getattr(m, "__file__", None) and os.path.realpath(m.__file__).startswith(root + os.sep)}
+    out["files_loaded"] = sorted(now | set(out["files_loaded"]))
+
+
 def pytest_collection_finish(session):
     sys.settrace(None)
-    # Collection already imported (and perhaps called) project code; make sure it was the copy.
-    root = os.path.realpath(CFG.get("root", "."))
-    out["files_loaded"] = sorted({os.path.relpath(os.path.realpath(m.__file__), root) for m in list(sys.modules.values())
-                                  if getattr(m, "__file__", None) and os.path.realpath(m.__file__).startswith(root + os.sep)})
+    note_loaded()
 
 
 def pytest_sessionfinish(session, exitstatus):
     sys.settrace(None)
+    note_loaded()
     out["exit"] = int(exitstatus)
     out["lines"] = sorted(hit)
     out["edges"] = sorted(EDGES or ())

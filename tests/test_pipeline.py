@@ -244,3 +244,9 @@ def test_question_covers_files_that_no_test_imports(home, tmp_path):
 def test_question_limit(a):
     from uda.question import edits
     assert len(edits(a, 1)) == 1 and edits(a, 1)[0]["missed"]
+
+
+def test_import_inside_a_test_counts_as_tested(home, tmp_path):
+    root = write(tmp_path / "late", {"late.py": "def f(k=3):\n    return k\n", "tests/test_late.py": "def test_x():\n    from late import f\n    assert f() == 3\n"})
+    a = Assessor(A.run_audit(root, name="late"), Store(":memory:"))
+    assert by(a, name="k").verification["status"] == "detected"
