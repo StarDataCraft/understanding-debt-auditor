@@ -90,6 +90,8 @@ This checks the arithmetic. It is not evidence that the labels match human under
 - Storing an edited default counted as an effect. It no longer does.
 - Sibling classes were linked in the call graph, which put wrong answers in an exercise key.
 - A hard-coded password could reach the saved audit through a decision's title. It is now replaced everywhere, and a test guards this.
+- Running UDA on its own pull request showed two more. Files that a test imports only while it runs were reported as untested, and a changed file that no test imports produced no question at all. Both are fixed. Neither case occurred in the audits reported here.
+- Tests that need the sandbox are skipped inside it, so UDA's audit of itself understates its own tests. The pull-request question now says how many tests were skipped.
 
 ## Answers to the research questions, so far
 
