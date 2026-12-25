@@ -1,0 +1,19 @@
+# Copy to .github/workflows/understanding.yml in the project you want questions about.
+name: Understanding question
+on: pull_request          # not pull_request_target: that would run a stranger's code with your secrets
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest -e .        # whatever your tests need
+      - uses: StarDataCraft/understanding-debt-auditor@main

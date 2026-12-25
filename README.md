@@ -1,5 +1,7 @@
 # Understanding Debt Auditor (UDA)
 
+![One character changed and all 297 tests still passed. Across four projects, tests missed a change to 64 of 139 decisions.](docs/img/result.png)
+
 UDA finds the decisions in a codebase that nobody can yet vouch for, and helps you close the gap with exercises of 3 to 12 minutes.
 
 It changes one decision at a time in an isolated copy, reruns the project's tests, and sees who notices. When a change alters results and every test still passes, only a person who understands that decision stands between it and a wrong answer. Those decisions go to the top of the queue.
@@ -42,6 +44,12 @@ uda report --out audit.html      # read-only report, without answers
 | Print every scoring rule and weight | `uda explain-model` |
 
 Evidence is stored in `~/.uda/evidence.db` (set `UDA_HOME` to change this). Nothing is written to the project. Answers are in `~/.uda/projects/NAME/sealed_answers.json`; they are plain text, so avoiding them is up to you.
+
+## One question in each pull request
+
+Copy [examples/understanding.yml](examples/understanding.yml) to `.github/workflows/` in your project. Each pull request then gets one comment: up to four real one-line edits to the new code, and the question of which ones your tests would miss. The answer is folded. It never blocks a merge and records nothing about the reader. [See a real one](docs/audits/tenacity-pull-request-question.md), made from an upstream tenacity commit.
+
+Locally, `uda audit REPO --patch change.diff` followed by `uda question` prints the same text. The script behind the action was run locally on a real commit; the action itself has not yet run on GitHub.
 
 ## What it reads
 

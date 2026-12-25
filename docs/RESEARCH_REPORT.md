@@ -35,7 +35,7 @@ These sources motivate the design. None of them tests it. They were read as abst
 
 Findings confirmed by running a test:
 
-- **itsdangerous, `timed.py:148`.** If `age < 0` became `age <= 0`, every token checked in the second it was signed would be rejected. All 297 tests would still pass.
+- **itsdangerous, `timed.py:148`.** If `age < 0` became `age <= 0`, every token checked against `max_age` in the second it was signed would be rejected. All 297 tests would still pass.
 - **itsdangerous, `timed.py:141`.** No test covers a token whose age is exactly `max_age`.
 - **itsdangerous, `signer.py:231`.** No test covers a signature that is not valid base64. Without the handler, `BadData` would escape in place of `BadSignature`.
 - **rank_bm25.** The two tests never call the scoring functions. In a two-document corpus, a query word found in one document gives both documents a score of 0.

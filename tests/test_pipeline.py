@@ -215,3 +215,20 @@ def test_saved_audit_has_no_secret(home, tmp_path):
     for p in A.project_dir("sec").glob("*.json"):
         assert key not in p.read_text()
     assert key not in report.html(a)
+
+
+def test_question_folds_the_answer_and_matches_the_measurements(a):
+    from uda.question import edits, markdown
+    pick, text = edits(a), markdown(a)
+    question, answer = text.split("<details>")
+    assert 2 <= len(pick) <= 4 and {e["missed"] for e in pick} == {True, False}
+    assert "Missed" not in question and "Caught" not in question
+    for k, e in zip("ABCD", pick):
+        line = next(x for x in answer.splitlines() if x.startswith(f"- **{k}.**"))
+        assert ("Caught" in line) == (e["run"]["status"] == "detected") and e["diff"] in question
+
+
+def test_question_cannot_be_escaped_by_project_text():
+    from uda.question import _code, _fence
+    assert _fence("a ``` b").startswith("````\n") and _fence("x").startswith("```\n")
+    assert _code("a`b\n@user") == "`a'b @user`"

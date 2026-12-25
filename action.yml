@@ -1,0 +1,26 @@
+name: Understanding Debt Auditor
+description: Asks one question about a pull request before it is merged. Never blocks the merge.
+inputs:
+  python:
+    description: Interpreter that has the project's test dependencies and pytest. Defaults to the python on PATH.
+    default: ""
+  budget:
+    description: How many decisions to test. Each costs one or two runs of the test suite.
+    default: "8"
+  comment:
+    description: Post the question on the pull request. Needs pull-requests write permission. Otherwise it appears only in the job summary.
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        UDA_PYTHON: ${{ inputs.python }}
+        UDA_BUDGET: ${{ inputs.budget }}
+        UDA_COMMENT: ${{ inputs.comment }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ github.token }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: bash "$ACTION_DIR/scripts/pr_question.sh"

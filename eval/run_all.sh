@@ -15,3 +15,4 @@ $py eval/evaluate_extraction.py "$corpus"
 $py eval/check_gaps.py
 $py eval/evaluate_callgraph.py "$corpus" rank_bm25 itsdangerous tenacity cachetools
 $py eval/evaluate_grading.py
+$py eval/figure.py docs/img      # writes SVG; the PNGs are browser screenshots of these
