@@ -77,6 +77,8 @@ def markdown(a: Assessor, limit: int = 4) -> str:
               f"Each edit below changes one line {'that this pull request adds' if au['patch'] else 'of this project'}. "
               f"UDA made {'it' if n == 1 else 'each one'} in a separate copy and ran the {au['baseline']['passed']} tests that pass today. "
               "Decide before you open the answer. Any number can be right, including none.", ""]
+        if skipped := au["baseline"].get("skipped"):
+            L += [f"{skipped} more test{'s were' if skipped != 1 else ' was'} skipped in the sandbox. An edit that only skipped tests would catch counts as missed here.", ""]
         for k, e in zip("ABCD", pick):
             L += [f"**{k}.** {_code(e['where'])}", "", _fence(e["diff"], "diff"), ""]
         L += ["<details>", "<summary>Show the answer</summary>", ""]

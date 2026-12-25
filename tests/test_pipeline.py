@@ -250,3 +250,9 @@ def test_import_inside_a_test_counts_as_tested(home, tmp_path):
     root = write(tmp_path / "late", {"late.py": "def f(k=3):\n    return k\n", "tests/test_late.py": "def test_x():\n    from late import f\n    assert f() == 3\n"})
     a = Assessor(A.run_audit(root, name="late"), Store(":memory:"))
     assert by(a, name="k").verification["status"] == "detected"
+
+
+def test_question_says_when_tests_were_skipped(home, tmp_path):
+    from uda.question import markdown
+    root = write(tmp_path / "skips", {"m.py": "def f(k=3):\n    return k\n", "tests/test_m.py": "import m, pytest\ndef test_a():\n    m.f()\n@pytest.mark.skip\ndef test_b():\n    assert m.f() == 3\n"})
+    assert "1 more test was skipped" in markdown(Assessor(A.run_audit(root, name="skips"), Store(":memory:")))
