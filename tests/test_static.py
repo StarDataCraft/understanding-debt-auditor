@@ -125,3 +125,10 @@ def test_symlink_out_of_project_is_not_read(tmp_path):
     p.mkdir()
     (p / "in.py").symlink_to(tmp_path / "out.py")
     assert ingest.load(p).py == []
+
+
+def test_question_limit_is_validated():
+    from uda.question import edits
+    for bad in (0, 9):
+        with pytest.raises(ValueError):
+            edits(None, bad)
