@@ -36,7 +36,7 @@ def payload(a: Assessor) -> dict:
                           if x["decision_id"] in a.decisions else "(decision no longer in the project)"} for x in a.store.attempts(au["project"])],
             "notes": [n | {"when": when(n["ts"])} for n in a.store.notes(au["project"])], "calibration": a.store.calibration(),
             "plans": {str(m): [{"id": c["exp"]["id"], "title": c["exp"]["title"], "minutes": c["exp"]["minutes"], "why": c["why"]} for c in a.plan(m)] for m in (5, 10, 20, 45)},
-            "supplied_tests": au["supplied_tests"], "rules": evidence.__doc__}
+            "supplied_tests": Path(au["supplied_tests"]).name if au["supplied_tests"] else None, "rules": evidence.__doc__}
 
 
 def html(a: Assessor, token: str | None = None) -> str:
