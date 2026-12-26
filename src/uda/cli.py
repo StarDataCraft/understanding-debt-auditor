@@ -117,6 +117,11 @@ def build() -> argparse.ArgumentParser:
     cmd("graph", "print the decision graph as Mermaid")
     cmd("report", "write the audit as HTML or Markdown", A_("--out", type=Path, required=True))
     cmd("question", "one question about the audited change, as Markdown for a pull request", A_("--out", type=Path), A_("--limit", type=int, default=4, help="how many edits to show, 1 to 4"))
+    cmd("ask", "one question about your latest change", A_("repository", nargs="?", default="."),
+        A_("--since", metavar="REV", help="compare with this revision (default: uncommitted work, otherwise the last commit)"),
+        A_("--python", default=sys.executable, help="interpreter that can run the project's tests"), A_("--allow-weak-isolation", action="store_true"))
+    cmd("mcp", "offer questions to an AI assistant (Model Context Protocol over stdio)", A_("--python", default=sys.executable, help="interpreter that can run the projects' tests"),
+        A_("--allow-weak-isolation", action="store_true"))
     cmd("serve", "open the local interface", A_("--port", type=int, default=8765))
     cmd("challenge", "optional: ask a model for questions about a decision", A_("ref"), A_("--llm-url", required=True), A_("--llm-model", required=True), A_("--allow-remote-llm", action="store_true"))
     cmd("doctor", "check what the sandbox really blocks", A_("--allow-weak-isolation", action="store_true"))
@@ -179,6 +184,23 @@ def run(args) -> int | None:
         store = Store()
         show_queue(Assessor(au, store), 5)
         print("\nNext: `uda session 10`, `uda serve`, or `uda report --out audit.html`")
+        return None
+    if c == "mcp":
+        from .mcp_server import serve
+        return serve(Store(), os.path.abspath(args.python), args.allow_weak_isolation)
+    if c == "ask":
+        from .ask import question_for_change, why_none
+        print("Testing the change in a sandbox…", file=sys.stderr)
+        a, e = question_for_change(args.repository, args.since, Store(), python=os.path.abspath(args.python), allow_weak=args.allow_weak_isolation)
+        if a is None:
+            print("Nothing has changed since that revision.")
+            return None
+        if e:
+            ask(a, e)
+        else:
+            print(why_none(a))
+        if unread := a.audit["unrecognised_changes"]:
+            print("\nUDA could not read these changed functions. Look at them yourself:\n  " + "\n  ".join(unread))
         return None
     name = args.project or last_project()
     store = Store()

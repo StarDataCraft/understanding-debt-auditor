@@ -66,12 +66,12 @@ def apply_patch(root: Path, patch: Path, name: str) -> tuple[Path, dict[str, set
     r = subprocess.run(["git", "apply", "--whitespace=nowarn", str(patch.resolve())], cwd=dst, capture_output=True, text=True, env=env)
     if r.returncode:
         raise ValueError(f"The patch does not apply: {r.stderr.strip()[:300]}")
-    return dst, patch_lines(patch.read_text(encoding="utf-8"))
+    return dst, patch_lines(patch.read_text(encoding="utf-8", errors="replace"))
 
 
 def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.executable, budget: int = 40, execute: bool = True,
               allow_weak: bool = False, patch: Path | None = None, supplied_tests: Path | None = None, packs: list[Path] = (),
-              test_args: tuple[str, ...] = (), progress=lambda *_: None) -> dict:
+              test_args: tuple[str, ...] = (), quick: bool = False, progress=lambda *_: None) -> dict:
     root = Path(root).resolve()
     name = name or (root.stem if root.is_file() else root.name)
     source, t0, changed = root, time.time(), None
@@ -98,6 +98,7 @@ def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.ex
     score.score(decisions, cg, draws=1)                 # provisional order decides what gets measured
 
     runner = verify.Runner(art, python, allow_weak, test_args)
+    runner.quick = quick
     if supplied_tests:
         runner.supplied_tests = ("test_uda_supplied.py", supplied_tests.read_text(encoding="utf-8"))
     # Only decisions UDA can change use up the measuring budget.

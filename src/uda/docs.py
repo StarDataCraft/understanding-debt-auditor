@@ -1,7 +1,8 @@
 """Rationale lookup, documentation claims, ADRs, and doc/code contradictions.
 
 Everything here is lexical. It reports what the text says, never whether the
-text is true, except for documented defaults, which are compared with the code.
+text is true, except for documented defaults, which are compared with the code,
+and the arithmetic and table checks in checks.py.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ import tokenize
 import io
 
 from .callgraph import FN
+from .checks import check_prose_defaults, check_sentence, tables
 from .ingest import Artifact, DocFile, PyFile, redact
 from .model import Claim, Decision, Location, Rationale, short_hash
 
@@ -113,6 +115,7 @@ def attach_rationale(art: Artifact, decisions: list[Decision]) -> None:
                         break
         uniq = {(r.file, r.line): r for r in found}
         d.rationale = list(uniq.values())[:6]
+    check_prose_defaults(art, decisions)
 
 
 DEFAULT_CLAIM = re.compile(r"\bdefaults?\s*(?:value\s*)?(?:is|to|:|=|of)?\s*(?:is\s+|to\s+)?`*(True|False|None|-?\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*')`*", re.I)
@@ -164,6 +167,7 @@ def _blocks(doc: DocFile):
 def extract_claims(art: Artifact, limit: int = 60) -> list[Claim]:
     out: list[Claim] = []
     for doc in art.docs:
+        tabs = tables(doc.text)
         for start, buf, near_code in _blocks(doc):
             para = "\n".join(buf)
             pos = 0
@@ -173,7 +177,8 @@ def extract_claims(art: Artifact, limit: int = 60) -> list[Claim]:
                 clean = " ".join(sent.split())
                 if len(clean) < 25 or len(clean) > 500:
                     continue
-                kind = next((k for k, rx in CUES if rx.search(clean)), None)
+                check = check_sentence(clean, tabs)
+                kind = next((k for k, rx in CUES if rx.search(clean)), "quantitative" if check else None)
                 if not kind:
                     continue
                 line = start + para[:at].count("\n")
@@ -183,9 +188,10 @@ def extract_claims(art: Artifact, limit: int = 60) -> list[Claim]:
                 epi = "assumption" if kind == "assumption" else "speculation" if SPECULATIVE.search(clean) else \
                     "observation" if OBSERVED.search(clean) else "asserted as fact"
                 sym = doc.line_origin.get(line, "")
-                out.append(Claim(short_hash(doc.path, clean), redact(clean), Location(doc.path, line, line, sym), kind, epi, support, detail))
+                out.append(Claim(short_hash(doc.path, clean), redact(clean), Location(doc.path, line, line, sym), kind, epi, support, detail,
+                                 "" if check is None else "consistent" if check[0] else "contradicted", redact(check[1]) if check else ""))
     order = {"security": 0, "quantitative": 1, "guarantee": 2, "assumption": 3, "comparative": 4}
-    out.sort(key=lambda c: (c.support != "none", order[c.kind], c.loc.file, c.loc.line))
+    out.sort(key=lambda c: (c.checked != "contradicted", c.support != "none", order[c.kind], c.loc.file, c.loc.line))
     return out[:limit]
 
 

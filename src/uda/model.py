@@ -80,6 +80,8 @@ class Claim:
     epistemic: str          # how the text presents itself
     support: str            # reference | code_example | none
     support_detail: str = ""
+    checked: str = ""       # consistent | contradicted | "" when nothing could be checked
+    check_detail: str = ""
 
 
 def to_dict(obj: Any) -> Any:

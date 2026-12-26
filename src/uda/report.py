@@ -82,9 +82,13 @@ def markdown(a: Assessor, top: int = 10) -> str:
         L += [f"- Contradiction: {x}" for x in r["contradictions"]]
         ev = "; ".join(f"{k}: {v['state']}" for k, v in r["dimensions"].items())
         L += [f"- Your evidence: {ev}", "- Try: " + ", ".join(f"`uda do {e['id']}` ({e['type']}, about {e['minutes']} min)" for e in exps.get(r["id"], [])[:4]), ""]
+    wrong = [x for x in p["claims"] if x.get("checked") == "contradicted"]
+    if wrong:
+        L += ["## Claims that do not match their own numbers", ""]
+        L += [f"- `{x['loc']['file']}:{x['loc']['line']}`: {x['text'][:240]} **{x['check_detail']}**" for x in wrong] + [""]
     if p["claims"]:
-        L += ["## Claims without support in the artifact", "", "UDA checks only whether a reference or example is attached, not whether the claim is true.", ""]
-        L += [f"- `{x['loc']['file']}:{x['loc']['line']}` ({x['kind']}, {x['epistemic']}): {x['text'][:240]}" for x in p["claims"] if x["support"] == "none"][:10] + [""]
+        L += ["## Claims without support in the artifact", "", "UDA checks only whether a reference or example is attached, not whether the claim is true. Changes stated as \"from A to B\" and comparisons with a table in the same document are recomputed.", ""]
+        L += [f"- `{x['loc']['file']}:{x['loc']['line']}` ({x['kind']}, {x['epistemic']}): {x['text'][:240]}" for x in p["claims"] if x["support"] == "none" and not x.get("checked")][:10] + [""]
     if p["evolution"]:
         e = p["evolution"]
         L += ["## Since the last audit", "", f"- {len(e['added'])} decisions added, {len(e['removed'])} removed, {len(e['code_changed'])} changed."]
