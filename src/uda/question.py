@@ -35,7 +35,7 @@ def edits(a: Assessor, limit: int = 4) -> list[dict]:
     for d in a.decisions.values():
         runs = d.verification.get("runs", [])
         if not runs and d.verification.get("status") == "not-reached":
-            # No test imports the file, so no run was needed: every edit to it goes unnoticed.
+            # No test uses the file, so no run was needed: every edit to it goes unnoticed.
             runs = [{"mutation": m.id, "status": "not-reached"} for m in d.mutations[:2]]
         for r in runs:
             m = next(m for m in d.mutations if m.id == r["mutation"])

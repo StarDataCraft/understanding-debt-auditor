@@ -9,6 +9,12 @@
 - **Result.** In four well-known open-source projects, UDA changed 139 decisions one at a time. For 64 of them, the projects’ own tests noticed nothing.
 - **Limits.** UDA shows where the gaps are, but can’t tell which one matters most. Whether it helps people understand their code has not been tested.
 
+## Found in a real, new project
+
+![Two versions of evenhand compare the same two commands. The original reports +19.2%, the version with one character changed reports +218.9%. Both pass all 48 tests.](docs/img/field-test.png)
+
+UDA was run on evenhand, a new tool that measures which of two commands is faster. Its tests check the statistics carefully. The number that people read is not tested at all. UDA also got something wrong: at first it said that no test used one of the files, which was false for all 29 decisions it listed there. [What it found, and what it got wrong](docs/FIELD_TEST.md)
+
 ## Why this project exists
 
 Suppose an AI agent writes a feature for you. It runs, the tests are green, and you accept it. Three months later a result looks wrong. You open the code and find that you can’t explain it, although it is yours.
@@ -175,6 +181,7 @@ cd .. && pip install pytest numpy freezegun tornado typeguard pytest-asyncio
 eval/run_all.sh corpus          # about 6 minutes on 2 cores
 python eval/check_findings.py corpus            # the two examples in the booklet
 python eval/defect_history.py FULL_CLONES...    # needs clones with their whole history
+python eval/field_test/check.py EVENHAND PYTHON # the field test in docs/FIELD_TEST.md
 python eval/defect_history_recheck.py FULL_CLONES...
 python -m pytest                # UDA's own tests
 ```

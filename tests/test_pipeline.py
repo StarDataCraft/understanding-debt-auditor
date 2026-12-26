@@ -256,3 +256,25 @@ def test_question_says_when_tests_were_skipped(home, tmp_path):
     from uda.question import markdown
     root = write(tmp_path / "skips", {"m.py": "def f(k=3):\n    return k\n", "tests/test_m.py": "import m, pytest\ndef test_a():\n    m.f()\n@pytest.mark.skip\ndef test_b():\n    assert m.f() == 3\n"})
     assert "1 more test was skipped" in markdown(Assessor(A.run_audit(root, name="skips"), Store(":memory:")))
+
+
+@pytest.mark.skipif(not sandbox.available(), reason="needs Linux namespaces")
+def test_files_used_without_a_normal_import_are_not_called_untested(home, tmp_path):
+    """Found on evenhand: a test loaded a script by its path, and UDA reported 29 false gaps in it."""
+    tests = '''
+import importlib.util, subprocess, sys
+from pathlib import Path
+here = Path(__file__).parent.parent
+spec = importlib.util.spec_from_file_location("solo", here / "app/by_path.py")
+solo = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(solo)
+def test_path():
+    assert solo.f(4) == 9
+def test_process():
+    assert subprocess.run([sys.executable, str(here / "app/by_process.py")], capture_output=True, text=True).stdout.strip() == "9"
+'''
+    f = "def f(x):\n    if x >= 4:\n        return 9\n    return 0\n"
+    root = write(tmp_path / "p", {"app/by_path.py": f, "app/by_process.py": f + "print(f(4))\n", "app/unused.py": f, "tests/test_all.py": tests})
+    a = A.run_audit(root, name="paths")
+    status = {d["loc"]["file"]: d["verification"]["status"] for d in a["decisions"] if d["loc"]["symbol"] == "f"}
+    assert status == {"app/by_path.py": "detected", "app/by_process.py": "detected", "app/unused.py": "not-reached"}
