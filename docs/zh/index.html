@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>理解债务审计器</title><meta name="description" content="AI 写好了代码，测试也全部通过。其中哪些部分你真正理解？UDA 帮你找出没有人把关的地方。">
-<meta property="og:title" content="测试全部通过。你会发现问题吗？"><meta property="og:description" content="AI 写好了代码，测试也全部通过。其中哪些部分你真正理解？UDA 帮你找出没有人把关的地方。"><meta property="og:image" content="https://stardatacraft.github.io/understanding-debt-auditor/img/result-zh.png">
-<link rel="canonical" href="https://stardatacraft.github.io/understanding-debt-auditor/zh/"><link rel="alternate" hreflang="zh-CN" href="https://stardatacraft.github.io/understanding-debt-auditor/zh/"><link rel="alternate" hreflang="de" href="https://stardatacraft.github.io/understanding-debt-auditor/de/"><link rel="alternate" hreflang="en" href="https://stardatacraft.github.io/understanding-debt-auditor/">
+<meta property="og:title" content="测试全部通过。你会发现问题吗？"><meta property="og:description" content="AI 写好了代码，测试也全部通过。其中哪些部分你真正理解？UDA 帮你找出没有人把关的地方。"><meta property="og:image" content="https://stardatacraft.github.io/understanding-debt-auditor/docs/img/result-zh.png">
+<link rel="canonical" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/"><link rel="alternate" hreflang="zh-CN" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/"><link rel="alternate" hreflang="de" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/de/"><link rel="alternate" hreflang="en" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23075e3c'/%3E%3Cpath d='M8 13h16M8 20h16' stroke='%23ffcf3f' stroke-width='4'/%3E%3C/svg%3E">
 <style>@font-face{font-family:Schibsted;src:url(../assets/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:JBMono;src:url(../assets/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -50,7 +50,7 @@ table,tbody,tr,td,tbody th{display:block}thead{display:none}tr{border-bottom:1px
 .pair pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(min-width:1000px){.dots{gap:3px}.dots i{width:14px;height:14px}.dots i.caught{width:8px;height:8px;margin:3px}.dots i.this{margin:0 6px}}
 @media(max-width:760px){.pair pre{font-size:13px;padding:14px}}
-</style>
+.enter{display:inline-block;background:var(--mark);color:#075e3c;font-weight:650;border-radius:6px;padding:11px 22px;text-decoration:none}</style>
 </head>
 <body>
 <div class="hero"><header><a class="brand" href="https://github.com/StarDataCraft/understanding-debt-auditor">理解债务审计器</a><nav aria-label="语言"><a href="../zh/" lang="zh-CN" hreflang="zh-CN" aria-current=page>中文</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href=".././" lang="en" hreflang="en">English</a></nav></header>
@@ -60,7 +60,7 @@ table,tbody,tr,td,tbody th{display:block}thead{display:none}tr{border-bottom:1px
 <div class="guess"><p><b>这个库有 297 个测试。现在会有多少个失败？先猜一猜。</b></p><div class="opts"><button type="button" data-right=1 aria-pressed="false">一个也没有</button><button type="button" aria-pressed="false">几个</button><button type="button" aria-pressed="false">大部分</button></div></div>
 <div id="answer" role="status" hidden data-right="猜对了，一个也没有失败。" data-wrong="其实一个也没有失败。"><p><b id="verdict">其实一个也没有失败。</b>297 个测试仍然全部通过。但只要设了有效期，令牌在签名后的同一秒内验证就会被拒绝。这种故障时有时无，很难查。</p><p>真实的库没有这个错误，改动是在副本里做的。</p></div>
 <noscript><p>其实一个也没有失败。 297 个测试仍然全部通过。但只要设了有效期，令牌在签名后的同一秒内验证就会被拒绝。这种故障时有时无，很难查。 真实的库没有这个错误，改动是在副本里做的。</p></noscript></main></div>
-<section><h2>测试通过，不等于有人理解</h2><div class="prose"><p>想象一栋房子，布线的师傅早已搬走。每盏灯都亮。直到有一天你要改动线路，才发现自己什么都不知道。</p><p>如今 AI 写代码、做分析、写论文的速度，超过了任何人阅读的速度。东西能用，于是就用上了。你拥有的，和你能解释、能检查、能修好的，两者之间的差距就是<strong>理解债务</strong>。</p><p>你不必理解每一行。你要理解的，是少数既重要、又没有别的东西把关的那几行。</p></div></section>
+<section><h2>测试通过，不等于有人理解</h2><div class="prose"><p>想象一栋房子，布线的师傅早已搬走。每盏灯都亮。直到有一天你要改动线路，才发现自己什么都不知道。</p><p>如今 AI 写代码、做分析、写论文的速度，超过了任何人阅读的速度。东西能用，于是就用上了。你拥有的，和你能解释、能检查、能修好的，两者之间的差距就是<strong>理解债务</strong>。</p><p>你不必理解每一行。你要理解的，是少数既重要、又没有别的东西把关的那几行。</p><p><a class="enter" href="play/">动手试一试</a></p></div></section>
 <section><h2>UDA 怎样找出这几行</h2><ol class="steps"><li><h3>改动一处</h3><p>UDA 复制你的项目，在副本里只改一个决策，比如一个上限、一个默认值或一项检查。你自己的文件不会变。</p></li><li><h3>运行你的测试</h3><p>有测试失败，说明这个决策有人把关。全部通过，说明这里出了错也可能没人发现。</p></li><li><h3>来问你</h3><p>没人把关的决策会变成小练习。你先预测改动的后果，再看实际发生了什么。</p></li></ol></section>
 <section class="wide"><h2>这很常见，测试充分的代码也不例外</h2><p>UDA 在四个开源项目里逐一改动了 139 个决策，项目自带的测试漏掉了 64 个。下面每个标记代表一个决策。</p>
 <ul class="legend"><li><i class="ran"></i>漏掉，尽管测试运行到了这段代码</li><li><i class="never"></i>漏掉，没有测试运行这段代码</li><li><i class="caught"></i>被测试发现</li></ul>

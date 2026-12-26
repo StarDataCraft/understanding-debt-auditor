@@ -2,7 +2,7 @@
 
 **中文** | [Deutsch](README.de.md) | [English](README.md)
 
-**[在网页上阅读这篇介绍](https://stardatacraft.github.io/understanding-debt-auditor/zh/)**
+**[在网页上阅读这篇介绍](https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/)** | **[动手试一试（可交互）](https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/play/)**
 
 ## 测试全部通过。你会发现问题吗？
 
