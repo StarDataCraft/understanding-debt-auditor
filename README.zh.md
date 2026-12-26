@@ -1,6 +1,6 @@
 # 理解债务审计器（UDA）
 
-**中文** | [Deutsch](README.de.md) | [English](README.md) | [在网页上阅读](https://stardatacraft.github.io/understanding-debt-auditor/zh/)
+**中文** | [Deutsch](README.de.md) | [English](README.md) | [在网页上阅读](https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/) | [动手试一试](https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/play/)
 
 ## 代码能用。可是还有人懂它吗？
 

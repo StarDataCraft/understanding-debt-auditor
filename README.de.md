@@ -1,6 +1,6 @@
 # Understanding Debt Auditor (UDA)
 
-[中文](README.zh.md) | **Deutsch** | [English](README.md) | [Als Webseite lesen](https://stardatacraft.github.io/understanding-debt-auditor/de/)
+[中文](README.zh.md) | **Deutsch** | [English](README.md) | [Als Webseite lesen](https://stardatacraft.github.io/understanding-debt-auditor/docs/de/) | [Selbst ausprobieren](https://stardatacraft.github.io/understanding-debt-auditor/docs/de/play/)
 
 ## Der Code läuft. Versteht ihn noch jemand?
 

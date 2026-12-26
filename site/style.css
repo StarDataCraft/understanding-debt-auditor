@@ -45,3 +45,5 @@ dl.sum{margin:0;font-size:20px;max-width:900px}.sum>div{display:grid;grid-templa
 .did{padding:0;margin:0;list-style:none;counter-reset:s;max-width:820px}.did li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;padding:18px 0;border-top:1px solid var(--line)}.did li:before{content:counter(s);grid-row:1/3;font-size:32px;line-height:1;font-weight:700;color:var(--link)}.did p{margin:0;grid-column:2}
 .found{margin-bottom:40px}.found h3{font-size:22px}.found>p{max-width:68ch;margin-bottom:.6em}.end .prose{border-left:6px solid var(--mark);padding-left:26px;font-size:20px;max-width:66ch}.end p:last-child{margin:0}
 @media(max-width:760px){.sum>div{grid-template-columns:1fr}.demo>div{padding-inline:20px}.did li{grid-template-columns:38px 1fr}.did li:before{font-size:26px}.end .prose{padding-left:18px;font-size:18px}}
+.lead{font-size:20px;max-width:62ch}.lead code{font-size:.92em}.more{margin:30px 0 0}
+@media(max-width:760px){.lead{font-size:18px}}
