@@ -75,7 +75,7 @@ cd understanding-debt-auditor
 python -m venv .venv && . .venv/bin/activate
 pip install ".[run]"
 
-uda audit path/to/project --python path/to/project/venv/bin/python   # what to look at first
+uda audit path/to/project --python path/to/project/venv/bin/python   # lists the unprotected places
 uda session 10   # ten minutes of exercises</code></pre><p>After an audit, UDA turns the unprotected places into exercises of 3 to 12 minutes. You predict what a change does, and then see what really happened.</p><p>On GitHub, it can ask one such question under every proposed change. It never blocks the change and records nothing about you. <a href="https://github.com/StarDataCraft/understanding-debt-auditor/pull/1">See a real example</a></p></section>
 <section><h2>Read more</h2><ul class="links"><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor#set-up">Instructions</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/MODEL.md">How the scoring works</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/RESEARCH_REPORT.md">Full research report</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/STUDY_PROTOCOL.md">Plan for the study</a></li></ul></section>
 <footer><p>Open source under the MIT licence. This page loads nothing from other sites and does not track you.</p></footer>

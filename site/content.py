@@ -46,7 +46,7 @@ EN = dict(
     use="UDA analyses Python projects. You need Python 3.11 or later, and Linux to run a project’s code safely. No account, API key or AI model is required.",
     use2="After an audit, UDA turns the unprotected places into exercises of 3 to 12 minutes. You predict what a change does, and then see what really happened.",
     pr="On GitHub, it can ask one such question under every proposed change. It never blocks the change and records nothing about you.", pr_link="See a real example",
-    c1="# what to look at first", c2="# ten minutes of exercises",
+    c1="# lists the unprotected places", c2="# ten minutes of exercises",
     more_h="Read more", links=[("Instructions", REPO + "#set-up"), ("How the scoring works", DOC + "docs/MODEL.md"), ("Full research report", DOC + "docs/RESEARCH_REPORT.md"), ("Plan for the study", DOC + "docs/STUDY_PROTOCOL.md")],
     web="Read this as a web page", langs="Language", foot="Open source under the MIT licence. This page loads nothing from other sites and does not track you.")
 
@@ -80,7 +80,7 @@ ZH = dict(
     found=[("即使是好项目，测试也会漏掉很多", "{k} 个被改动的决策里，有 {m} 个没有被发现。每个标记代表一个决策。"),
            ("这些缺口是真的", "核对的 26 处中，24 处由测试证实。另外两处改动不影响结果。"),
            ("UDA 找得到重要的决策，但排序不准", "事先列出的决策，它找到了 75% 到 100%。但在两个预留的测试项目上，最初的前十名只包含其中的 17% 和 25%，随机排序也有 10% 到 12%。"),
-           ("它的风险分，不能告诉你哪里会出 bug", "取五个项目的十个旧版本，按 UDA 的风险分给函数排序，再看后来哪些函数修过 bug。0.5 相当于瞎猜，1 是全对：UDA 得 0.58，而直接挑最长的函数就有 0.69。只在长度相近的函数之间比较，UDA 和瞎猜一样。这里用的是只读代码算出的分数，没有运行测试。"),
+           ("它的风险分，不能告诉你哪里会出 bug", "取五个项目的十个旧版本，按 UDA 的风险分给函数排序，再看后来哪些函数修过 bug。0.5 相当于瞎猜，1 是全对：UDA 得 0.58，而直接挑最长的函数就有 0.69。只在长度相近的函数之间比较，UDA 和瞎猜一样。这里的分数只靠阅读代码算出，没有运行测试。"),
            ("还不知道它对人有没有帮助", "目前没有人参加过实验，只写好了研究方案。")],
     leg=["漏掉，尽管测试运行到了这段代码", "漏掉，没有测试运行这段代码", "被测试发现"], tests="{} 个测试", count="{k} 个漏掉 {m} 个", this="上面举的例子",
     alt="四个项目的 139 个决策中，测试漏掉 64 个：rank_bm25 28 个漏掉 27 个，tenacity 40 个漏掉 16 个，itsdangerous 31 个漏掉 11 个，cachetools 40 个漏掉 10 个。",
@@ -92,7 +92,7 @@ ZH = dict(
     use="UDA 分析 Python 项目。需要 Python 3.11 或更高版本；要安全地运行项目代码，还需要 Linux。不需要账号、API 密钥或 AI 模型。",
     use2="审计之后，UDA 会把没有保护的地方变成 3 到 12 分钟的小练习：你先预测改动的后果，再看实际发生了什么。",
     pr="在 GitHub 上，它可以在每次提交的改动下面提一道这样的题。它不会阻止你接受改动，也不记录你的任何信息。", pr_link="看一个真实的例子",
-    c1="# 最该先看什么", c2="# 做十分钟练习",
+    c1="# 列出没有保护的地方", c2="# 做十分钟练习",
     more_h="继续了解", links=[("使用说明", DOC + "README.zh.md"), ("评分方法（英文）", DOC + "docs/MODEL.md"), ("完整研究报告（英文）", DOC + "docs/RESEARCH_REPORT.md"), ("真人研究的方案（英文）", DOC + "docs/STUDY_PROTOCOL.md")],
     web="在网页上阅读", langs="语言", foot="以 MIT 许可证开源。本页不从其他网站加载任何内容，也不跟踪你。")
 
@@ -138,7 +138,7 @@ DE = dict(
     use="UDA analysiert Python-Projekte. Sie brauchen Python 3.11 oder neuer und Linux, um den Code eines Projekts sicher auszuführen. Ein Konto, ein API-Schlüssel oder ein KI-Modell ist nicht nötig.",
     use2="Nach der Analyse macht UDA aus den ungeschützten Stellen Übungen von 3 bis 12 Minuten. Sie sagen voraus, was eine Änderung bewirkt, und sehen dann, was wirklich passiert ist.",
     pr="Auf GitHub kann es unter jeden Änderungsvorschlag eine solche Frage stellen. Es blockiert nie die Annahme und speichert nichts über Sie.", pr_link="Ein echtes Beispiel ansehen",
-    c1="# was Sie zuerst ansehen sollten", c2="# zehn Minuten Übungen",
+    c1="# listet die ungeschützten Stellen auf", c2="# zehn Minuten Übungen",
     more_h="Mehr erfahren", links=[("Anleitung", DOC + "README.de.md"), ("So wird bewertet (Englisch)", DOC + "docs/MODEL.md"), ("Vollständiger Forschungsbericht (Englisch)", DOC + "docs/RESEARCH_REPORT.md"), ("Plan für die Studie (Englisch)", DOC + "docs/STUDY_PROTOCOL.md")],
     web="Als Webseite lesen", langs="Sprache", foot="Open Source unter der MIT-Lizenz. Diese Seite lädt nichts von anderen Websites und verfolgt Sie nicht.")
 
