@@ -1,7 +1,10 @@
 """The question about the latest change, in a terminal and through an assistant."""
 import json
+import os
 import subprocess
 import sys
+
+from pathlib import Path
 
 import pytest
 
@@ -75,7 +78,8 @@ def test_assistant_gets_no_answer_before_an_attempt(repo):
 def test_protocol_over_stdio(home):
     msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}, {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, {"jsonrpc": "2.0", "id": 3, "method": "bogus"}, []]
-    r = subprocess.run([sys.executable, "-m", "uda", "mcp"], input="\n".join(map(json.dumps, msgs)) + "\nnot json\n", capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, "-m", "uda", "mcp"], input="\n".join(map(json.dumps, msgs)) + "\nnot json\n", capture_output=True, text=True, timeout=60,
+                       env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent / "src")})      # also works without installing UDA
     out = [json.loads(x) for x in r.stdout.splitlines()]
     assert [o["id"] for o in out] == [1, 2, 3, None, None]
     assert {t["name"] for t in out[1]["result"]["tools"]} == {"uda_question", "uda_answer", "uda_hint", "uda_evidence"}

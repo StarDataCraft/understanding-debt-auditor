@@ -7,7 +7,7 @@
 - **Warum.** KI schreibt Code schneller, als Menschen ihn lesen können. Er funktioniert, also wird er benutzt. Doch niemand kann sicher sagen, warum er funktioniert und wo er versagen würde.
 - **Was.** Understanding Debt Auditor (UDA) ist ein kostenloses Werkzeug. Es findet die Entscheidungen in einem Programm, die kein Test absichert, und fragt Sie danach.
 - **Ergebnis.** In vier bekannten Open-Source-Projekten änderte UDA 139 Entscheidungen, jede für sich. Bei 64 davon bemerkten die Tests der Projekte nichts.
-- **Noch offen.** Ob UDA Menschen hilft, ihren Code besser zu verstehen. Mit Menschen wurde das noch nicht geprüft.
+- **Grenzen.** UDA zeigt, wo die Lücken sind, aber nicht, welche am wichtigsten ist. Ob es Menschen hilft, ihren Code zu verstehen, wurde noch nicht geprüft.
 
 ## Warum es dieses Projekt gibt
 
@@ -63,7 +63,11 @@ Von den 26 untersuchten Stellen wurden 24 durch einen Test belegt. Die anderen b
 
 Es fand 75 % bis 100 % der vorab notierten Entscheidungen. In den zwei zurückgehaltenen Testprojekten standen anfangs aber nur 17 % und 25 % davon unter den ersten zehn. Eine zufällige Reihenfolge erreicht 10 % bis 12 %.
 
-### 4. Ob es Menschen hilft, weiß noch niemand
+### 4. Der Risikowert zeigt nicht, wo Fehler auftreten werden
+
+In zehn alten Ständen von fünf Projekten wurden Funktionen nach dem Risikowert von UDA geordnet und mit späteren Fehlerkorrekturen verglichen. Dabei steht 0,5 für bloßes Raten und 1 für perfekt: UDA erreichte 0,58. Wer einfach die längsten Funktionen auswählt, erreicht 0,69. Unter ähnlich langen Funktionen war UDA nicht besser als Raten. Der Wert stammte hier nur aus dem Lesen des Codes, ohne Testläufe.
+
+### 5. Ob es Menschen hilft, weiß noch niemand
 
 Bisher hat niemand an einer Studie teilgenommen. Ein Studienplan liegt vor.
 
@@ -71,9 +75,9 @@ Bisher hat niemand an einer Studie teilgenommen. Ein Studienplan liegt vor.
 
 **Bestandene Tests zeigen nicht, dass jemand den Code versteht.** Sie zeigen nur, dass nichts von dem kaputt ist, was sie prüfen.
 
-UDA kann Ihnen schon heute mit Belegen zeigen, an welchen Stellen Ihre Tests schweigen würden. Nutzen Sie es als Liste der Stellen, die Sie sich ansehen sollten, bevor Sie von KI geschriebenen Code übernehmen.
+UDA kann Ihnen schon heute mit Belegen zeigen, an welchen Stellen Ihre Tests schweigen würden. Nutzen Sie es als Liste der Stellen, die Sie sich ansehen sollten, bevor Sie von KI geschriebenen Code übernehmen. Die Reihenfolge der Liste sollten Sie dabei nicht beachten.
 
-Benutzen Sie es nicht, um Menschen zu benoten, und verlassen Sie sich nicht darauf, dass es die wichtigste Lücke erkennt. Beides kann es noch nicht. Außerdem stammen Werkzeug, Listen und Prüfungen vom selben KI-Modell. Eine unabhängige Prüfung steht also noch aus.
+Benutzen Sie es nicht, um Menschen zu benoten oder Fehler vorherzusagen. Beides kann es nicht. Außerdem stammen Werkzeug, Listen und Prüfungen vom selben KI-Modell. Eine unabhängige Prüfung steht also noch aus.
 
 <!-- The text above comes from site/content.py. Edit it there and run: python site/build.py -->
 

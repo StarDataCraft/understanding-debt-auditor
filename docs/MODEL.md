@@ -81,8 +81,9 @@ Modifiers favour exercises checked by running code, concepts that recur, decisio
 |--|--|
 | "Silent" and "no effect" mark real gaps | Most sampled cases turn out to be equivalent changes (24 of 26 were real gaps here) |
 | Priority finds decisions experts care about | Experts' choices are ranked no better than chance (weak on the held-out projects; see the report) |
+| Risk points at code that will need fixing | It does no better than function length. **This failed**: 0.58 against 0.69, and 0.49 among functions of similar length |
 | Evidence reflects ability | People marked *demonstrated* do no better on new, delayed tasks than people marked *not assessed* |
 | Prediction beats reading | Arm C does no better than arms A and B in the study protocol |
 | Evidence should halve when code changes | Performance does not drop after a change, or drops to zero |
 
-The last three are untested.
+The last three are untested. Risk is meant to express consequence rather than the likelihood of a bug, but nothing yet shows that its order is useful. Use the list of gaps, not its order.

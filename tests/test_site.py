@@ -24,7 +24,7 @@ def test_languages_have_the_same_parts():
 
 def test_languages_state_the_same_numbers():
     text = lambda t: json.dumps([t[k] for k in ("sum", "why", "idea", "ask", "answer", "did", "found", "mean", "use", "use2", "alt")], ensure_ascii=False)
-    nums = [sorted(re.findall(r"\d+(?:\.\d+)?", text(t))) for t in ALL]
+    nums = [sorted(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(\d),(\d)", r"\1.\2", text(t)))) for t in ALL]
     assert set(nums[0]) == set(nums[1]) == set(nums[2])
 
 

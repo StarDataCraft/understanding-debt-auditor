@@ -7,7 +7,7 @@
 - **Why.** AI writes code faster than people can read it. It works, so it gets used, and nobody can say for sure why it works or where it would break.
 - **What.** Understanding Debt Auditor (UDA) is a free tool that finds the decisions in a program that no test protects, and asks you about them.
 - **Result.** In four well-known open-source projects, UDA changed 139 decisions one at a time. For 64 of them, the projects’ own tests noticed nothing.
-- **Still open.** Whether using UDA helps people understand their code better. That has not been tested with people.
+- **Limits.** UDA shows where the gaps are, but can’t tell which one matters most. Whether it helps people understand their code has not been tested.
 
 ## Why this project exists
 
@@ -63,7 +63,11 @@ Of the 26 that were examined, 24 were proved by a test. The other two changes ma
 
 It found 75% to 100% of the decisions listed beforehand. In the two projects held back for testing, its first top ten held only 17% and 25% of them. Random order gives 10% to 12%.
 
-### 4. Nobody knows yet whether it helps people
+### 4. Its risk score does not show where bugs will appear
+
+In ten old snapshots of five projects, functions were ranked by UDA’s risk score and compared with later bug fixes. On a scale where 0.5 is guessing and 1 is perfect, UDA reached 0.58. Simply picking the longest functions reached 0.69. Among functions of similar length, UDA did no better than guessing. The score used here came from reading the code, without running tests.
+
+### 5. Nobody knows yet whether it helps people
 
 No one has taken part in a study. A plan for one is written.
 
@@ -71,9 +75,9 @@ No one has taken part in a study. A plan for one is written.
 
 **Passing tests do not show that anyone understands the code.** They show only that nothing they check has broken.
 
-UDA can already show you, with evidence, where your tests would stay silent. Use it as a list of places to look at before you accept AI-written code.
+UDA can already show you, with evidence, where your tests would stay silent. Use it as a list of places to look at before you accept AI-written code, but ignore the order of that list.
 
-Don’t use it as a grade for people, or rely on it to say which gap matters most. It can’t do either yet. The same AI model also wrote the tool, the lists and the checks, so an independent review is still needed.
+Don’t use it to grade people or to predict bugs. It can’t do either. The same AI model also wrote the tool, the lists and the checks, so an independent review is still needed.
 
 <!-- The text above comes from site/content.py. Edit it there and run: python site/build.py -->
 
@@ -171,6 +175,7 @@ cd .. && pip install pytest numpy freezegun tornado typeguard pytest-asyncio
 eval/run_all.sh corpus          # about 6 minutes on 2 cores
 python eval/check_findings.py corpus            # the two examples in the booklet
 python eval/defect_history.py FULL_CLONES...    # needs clones with their whole history
+python eval/defect_history_recheck.py FULL_CLONES...
 python -m pytest                # UDA's own tests
 ```
 

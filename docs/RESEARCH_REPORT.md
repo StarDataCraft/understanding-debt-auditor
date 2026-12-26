@@ -7,6 +7,7 @@ Everything below was executed on 24–25 December 2026 at the commits listed in 
 - UDA's reports of missing test protection were accurate where checked: 24 of 26 were proved by a test that passes on the original and fails on the change. The other two are, by argument, equivalent changes.
 - Across four projects, 64 of 139 changed decisions went unnoticed by the project's own tests. In 38 of those, the tests did run the code.
 - Extraction finds most decisions on a list written in advance (0.75 to 1.0). Ranking is weak: on the two held-out projects the first ten entries held 17% to 25% of the list, against 10% to 12% for random order.
+- Risk does not predict where bugs are later fixed: mean AUC 0.58, against 0.69 for function length, and 0.49 among functions of similar length.
 - The static call graph alone misses 14% to 60% of real calls on the three larger projects, so UDA merges calls seen while the tests run.
 
 ## Related evidence
@@ -76,6 +77,15 @@ No better than simpler measures. The functions of ten old snapshots (attrs, cach
 | Fixed functions in the first ten, all snapshots | 27 | 48 | 47 |
 
 Chance would give about 19 in the first ten. The label favours long functions, which offer more lines to change, and depends on the wording of commit messages. At the earlier tenacity snapshot 113 of 148 functions count as fixed, so that row says little. Risk here is the static score, without the measured test protection that the full audit adds. It is also meant to express consequence, not the likelihood of a defect. Even so, this is the only comparison with outside data, and it does not support the ranking.
+
+The comparison was run again unchanged, with identical results, and then recomputed with separate labelling code (`eval/defect_history_recheck.py`), which gave the same means. Two further checks make the result worse for UDA:
+
+| Mean AUC | UDA risk | Function length |
+|--|--|--|
+| Without bulk commits (more than ten functions changed) | 0.575 | 0.699 |
+| Only among functions of similar length | 0.489 | not applicable |
+
+Without bulk commits, length wins in all five projects. Among functions of similar length, risk is no better than chance, so what little signal it has comes from length.
 
 A second implementation of UDA, built separately from the same brief by the same AI model, gave nearly the same result (0.585 against 0.688).
 
