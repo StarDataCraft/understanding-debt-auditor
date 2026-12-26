@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理解债务审计器</title><meta name="description" content="AI 写好了代码，测试也全部通过。其中哪些部分你真正理解？UDA 帮你找出没有人把关的地方。">
+<meta property="og:title" content="测试全部通过。你会发现问题吗？"><meta property="og:description" content="AI 写好了代码，测试也全部通过。其中哪些部分你真正理解？UDA 帮你找出没有人把关的地方。"><meta property="og:image" content="https://stardatacraft.github.io/understanding-debt-auditor/img/result-zh.png">
+<link rel="canonical" href="https://stardatacraft.github.io/understanding-debt-auditor/zh/"><link rel="alternate" hreflang="zh-CN" href="https://stardatacraft.github.io/understanding-debt-auditor/zh/"><link rel="alternate" hreflang="de" href="https://stardatacraft.github.io/understanding-debt-auditor/de/"><link rel="alternate" hreflang="en" href="https://stardatacraft.github.io/understanding-debt-auditor/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23075e3c'/%3E%3Cpath d='M8 13h16M8 20h16' stroke='%23ffcf3f' stroke-width='4'/%3E%3C/svg%3E">
+<style>@font-face{font-family:Schibsted;src:url(../assets/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:JBMono;src:url(../assets/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--green:#075e3c;--mint:#e5f1ea;--paper:#fff;--ink:#14231b;--soft:#4b5f55;--mark:#ffcf3f;--line:#c9d8cf;--edge:#14231b;--pass:#6fa88a;--link:#075e3c}
+@media(prefers-color-scheme:dark){:root{--mint:#16291f;--paper:#0f1a14;--ink:#e6efe9;--soft:#a5b8ad;--line:#2c4236;--edge:#e6efe9;--pass:#4d8a69;--link:#8fd0ae}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Schibsted,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+code,pre{font-family:JBMono,ui-monospace,Menlo,Consolas,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",monospace;font-variant-ligatures:none}
+p{margin:0 0 1em}a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.hero{background:var(--green);color:#fff}
+header,main,section,footer{max-width:1120px;margin:0 auto;padding-inline:32px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 24px;padding-block:22px}
+header a{color:#fff;text-decoration:none}.brand{font-weight:650}nav{display:flex;gap:20px}nav a{padding:6px 0;border-bottom:2px solid transparent}nav a:hover{border-color:#fff}nav a[aria-current]{border-color:var(--mark);font-weight:650}
+main{padding-block:48px 72px}
+h1{font-size:clamp(34px,5.2vw,62px);line-height:1.1;letter-spacing:-.022em;font-weight:700;margin:0 0 28px;max-width:19em;text-wrap:balance}
+:lang(zh-CN) h1{letter-spacing:0;line-height:1.25}
+.line{margin:0 0 28px;font-size:clamp(38px,10.4vw,128px);line-height:1.15;white-space:nowrap}.line code{font-weight:500;letter-spacing:-.04em}
+.line ins{text-decoration:none;background:var(--mark);color:var(--green);border-radius:.08em}
+.lead{font-size:20px;max-width:62ch}.lead code{font-size:.92em}
+.guess p{margin:26px 0 12px;font-size:20px}.opts{display:flex;gap:12px;flex-wrap:wrap}
+.opts button{font:inherit;font-weight:600;color:#fff;background:none;border:2px solid #fff;border-radius:6px;padding:9px 22px;cursor:pointer}
+.opts button:hover{background:#fff;color:var(--green)}.opts button[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:var(--green)}
+#answer{margin-top:26px;padding-left:20px;border-left:5px solid var(--mark);font-size:20px;max-width:64ch}#answer p:last-child{margin:0;font-size:17px}
+section{padding-block:64px 0}h2{font-size:clamp(26px,3.1vw,36px);line-height:1.2;letter-spacing:-.015em;margin:0 0 20px;max-width:24em;text-wrap:balance}:lang(zh-CN) h2{letter-spacing:0;line-height:1.35}
+h3{font-size:20px;margin:0 0 6px;line-height:1.3}section>p,.prose{max-width:68ch}.prose li{margin-bottom:.6em}ul.prose{padding-left:1.2em}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.steps li{counter-increment:s;border-top:5px solid var(--green);padding-top:14px}.steps h3:before{content:counter(s) ". "}.steps p{margin:0}
+ul.legend,ul.rows,ul.links{list-style:none;padding:0;margin:0}.legend{display:flex;flex-wrap:wrap;gap:6px 30px;font-size:16px;margin:4px 0 22px!important}.legend li{display:flex;gap:10px;align-items:center}
+i{display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--edge)}i.ran{background:var(--mark)}i.never{background:none}i.caught{width:9px;height:9px;margin:3.5px;border:0;background:var(--pass)}
+.rows li{display:grid;grid-template-columns:150px 1fr auto;gap:8px 24px;padding:18px 0;border-top:1px solid var(--line);align-items:start}.who span{display:block;color:var(--soft);font-size:16px}.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:6px;padding-top:5px}.this{outline:3px solid var(--green);outline-offset:3px;margin:0 5px 0 5px}.cap{display:block;font-size:16px;margin-top:10px}
+@media(prefers-color-scheme:dark){.this{outline-color:var(--mark)}.steps li{border-color:var(--pass)}}
+.small{font-size:16px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px;max-width:none!important}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:8px 0 14px}.pair>div{min-width:0}.pair p{margin:0}
+pre{background:var(--mint);margin:0 0 10px;padding:16px 18px;overflow-x:auto;font-size:15.5px;line-height:1.7;border-radius:4px}.old{color:var(--soft)}.new{font-weight:700}
+details{margin:16px 0 26px;max-width:68ch}summary{cursor:pointer;font-weight:650;color:var(--link)}details p{margin:10px 0 0;padding-left:18px;border-left:5px solid var(--mark)}
+.tab{overflow-x:auto;margin:20px 0}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 24px 11px 0;border-bottom:1px solid var(--line)}thead th{color:var(--soft);font-weight:500;font-size:16px}
+.run{margin:18px 0 24px}.links{display:flex;flex-wrap:wrap;gap:8px 32px}
+footer{margin-top:72px;padding-block:24px 48px;color:var(--soft);font-size:16px}footer p{border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:760px){body{font-size:17px}header,main,section,footer{padding-inline:20px}main{padding-block:24px 52px}.lead,.guess p,#answer{font-size:18px}.steps,.pair{grid-template-columns:1fr;gap:24px}.rows li{grid-template-columns:1fr auto}.rows li>div:nth-child(2){grid-column:1/-1;grid-row:2}section{padding-top:52px}
+table,tbody,tr,td,tbody th{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:12px 0}td,tbody th{border:0;padding:0}}
+:lang(zh-CN) :is(h1,h2){word-break:keep-all;overflow-wrap:anywhere}
+.pair pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:1000px){.dots{gap:3px}.dots i{width:14px;height:14px}.dots i.caught{width:8px;height:8px;margin:3px}.dots i.this{margin:0 6px}}
+@media(max-width:760px){.pair pre{font-size:13px;padding:14px}}
+</style>
+</head>
+<body>
+<div class="hero"><header><a class="brand" href="https://github.com/StarDataCraft/understanding-debt-auditor">理解债务审计器</a><nav aria-label="语言"><a href="../zh/" lang="zh-CN" hreflang="zh-CN" aria-current=page>中文</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href=".././" lang="en" hreflang="en">English</a></nav></header>
+<main id="top"><h1>测试全部通过。你会发现问题吗？</h1>
+<p class="line" aria-label="if age &lt;= 0:"><code>if age &lt;<ins>=</ins> 0:</code></p>
+<p class="lead">这一行只多了一个字符。它来自 itsdangerous，一个给令牌签名的 Python 库，比如密码重置链接里就会用到这种令牌。<code>age</code> 表示令牌是多少秒之前签的名。</p>
+<div class="guess"><p><b>这个库有 297 个测试。现在会有多少个失败？先猜一猜。</b></p><div class="opts"><button type="button" data-right=1 aria-pressed="false">一个也没有</button><button type="button" aria-pressed="false">几个</button><button type="button" aria-pressed="false">大部分</button></div></div>
+<div id="answer" role="status" hidden data-right="猜对了，一个也没有失败。" data-wrong="其实一个也没有失败。"><p><b id="verdict">其实一个也没有失败。</b>297 个测试仍然全部通过。但只要设了有效期，令牌在签名后的同一秒内验证就会被拒绝。这种故障时有时无，很难查。</p><p>真实的库没有这个错误，改动是在副本里做的。</p></div>
+<noscript><p>其实一个也没有失败。 297 个测试仍然全部通过。但只要设了有效期，令牌在签名后的同一秒内验证就会被拒绝。这种故障时有时无，很难查。 真实的库没有这个错误，改动是在副本里做的。</p></noscript></main></div>
+<section><h2>测试通过，不等于有人理解</h2><div class="prose"><p>想象一栋房子，布线的师傅早已搬走。每盏灯都亮。直到有一天你要改动线路，才发现自己什么都不知道。</p><p>如今 AI 写代码、做分析、写论文的速度，超过了任何人阅读的速度。东西能用，于是就用上了。你拥有的，和你能解释、能检查、能修好的，两者之间的差距就是<strong>理解债务</strong>。</p><p>你不必理解每一行。你要理解的，是少数既重要、又没有别的东西把关的那几行。</p></div></section>
+<section><h2>UDA 怎样找出这几行</h2><ol class="steps"><li><h3>改动一处</h3><p>UDA 复制你的项目，在副本里只改一个决策，比如一个上限、一个默认值或一项检查。你自己的文件不会变。</p></li><li><h3>运行你的测试</h3><p>有测试失败，说明这个决策有人把关。全部通过，说明这里出了错也可能没人发现。</p></li><li><h3>来问你</h3><p>没人把关的决策会变成小练习。你先预测改动的后果，再看实际发生了什么。</p></li></ol></section>
+<section class="wide"><h2>这很常见，测试充分的代码也不例外</h2><p>UDA 在四个开源项目里逐一改动了 139 个决策，项目自带的测试漏掉了 64 个。下面每个标记代表一个决策。</p>
+<ul class="legend"><li><i class="ran"></i>漏掉，尽管测试运行到了这段代码</li><li><i class="never"></i>漏掉，没有测试运行这段代码</li><li><i class="caught"></i>被测试发现</li></ul>
+<ul class="rows"><li><div class="who"><b>rank_bm25</b> <span>2 个测试</span></div><div><div class="dots" aria-hidden="true"><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="caught"></i></div></div><div class="n">28 个漏掉 27 个</div></li><li><div class="who"><b>tenacity</b> <span>184 个测试</span></div><div><div class="dots" aria-hidden="true"><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="never"></i><i class="never"></i><i class="never"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i></div></div><div class="n">40 个漏掉 16 个</div></li><li><div class="who"><b>itsdangerous</b> <span>297 个测试</span></div><div><div class="dots" aria-hidden="true"><i class="ran this"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="never"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i></div><span class="cap">就是页面开头的那处改动</span></div><div class="n">31 个漏掉 11 个</div></li><li><div class="who"><b>cachetools</b> <span>500 个测试</span></div><div><div class="dots" aria-hidden="true"><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="ran"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i><i class="caught"></i></div></div><div class="n">40 个漏掉 10 个</div></li></ul><p class="small">漏掉的改动也可能本来就没有影响。逐一核对了其中 26 处：24 处由测试证实是真实缺口，另外两处不影响结果。</p></section>
+<section><h2>来试一道真题</h2><p>下面两行来自 tenacity 的一次真实改动。这个库的作用是在操作失败后自动重试。哪一处改动，它的 178 个测试发现不了？</p><div class="pair"><div><pre><code><span class="old">- retry_state.upcoming_sleep = 0.0</span>
+<span class="new">+ retry_state.upcoming_sleep = 1.0</span></code></pre><p>下次重试前的等待时间，从零变成一秒。</p></div><div><pre><code><span class="old">- if other == 0:</span>
+<span class="new">+ if not (other == 0):</span></code></pre><p>把一个条件反过来。</p></div></div>
+<details><summary>看答案</summary><p>第一处漏掉了；第二处被发现，有两个测试失败。多等的这一秒要不要紧，测试回答不了，得有人知道。</p></details>
+<p>在 GitHub 上，UDA 可以在每个 pull request 下面提一道这样的题，赶在你合并之前。它不会阻止合并，也不记录你的任何信息。 <a href="https://github.com/StarDataCraft/understanding-debt-auditor/pull/1">看看 UDA 对自己的代码提了什么问题</a></p></section>
+<section><h2>怎样才算理解</h2><p>读到一段好的解释，会让人觉得自己懂了。所以在 UDA 这里，阅读不算数，只有动手做到的才算。</p><div class="tab"><table><thead><tr><th scope="col">方面</th><th scope="col">要回答的问题</th><th scope="col">怎样证明</th></tr></thead>
+<tbody><tr><th scope="row">牵连</th><td>哪些部分依赖这个决策？</td><td>从列表里选出来</td></tr><tr><th scope="row">因果</th><td>改了它会怎样？</td><td>先预测，再对照</td></tr><tr><th scope="row">检验</th><td>怎么知道它错了？</td><td>写一个能发现错误的测试</td></tr><tr><th scope="row">修复</th><td>毛病出在哪里？</td><td>在副本里找出故意埋下的错误</td></tr><tr><th scope="row">依据</th><td>当初为什么这样做？</td><td>指出原文位置，或说明没有给出理由</td></tr></tbody></table></div><ul class="prose"><li>在你作答之前，UDA 不对你的理解程度作任何判断。</li><li>回答“不确定”，不会算作答错。</li><li>证据会随时间减弱；相关代码一旦改动，证据减半。</li></ul></section>
+<section><h2>我们还不知道什么</h2><ul class="prose"><li><strong>它能不能帮人学会。</strong>还没有人参加过实验。研究方案已经写好，但尚未执行。</li><li><strong>排序有多准。</strong>在两个预留的测试项目上，最初的前十名只覆盖了事先列出的决策的 17% 和 25%。随机排序是 10% 到 12%。</li><li><strong>经不经得起独立检验。</strong>工具、事先列出的清单和证实缺口的测试，都出自同一个 AI 模型。</li><li>它只分析 Python；要安全地运行项目代码，需要 Linux。</li></ul></section>
+<section><h2>在你的项目上试一试</h2><p>需要 Python 3.11 或更高版本。不需要账号、API 密钥或 AI 模型。</p><pre class="run"><code>git clone https://github.com/StarDataCraft/understanding-debt-auditor.git
+cd understanding-debt-auditor
+python -m venv .venv && . .venv/bin/activate
+pip install ".[run]"
+
+uda audit path/to/project --python path/to/project/venv/bin/python   # 最该先看什么
+uda session 10   # 做一次十分钟的练习</code></pre>
+<ul class="links"><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/README.zh.md">源代码和使用说明</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/MODEL.md">评分方法（英文）</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/RESEARCH_REPORT.md">研究报告（英文）</a></li><li><a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/STUDY_PROTOCOL.md">计划中的研究（英文）</a></li></ul></section>
+<footer><p>以 MIT 许可证开源。本页不从其他网站加载任何内容，也不跟踪你。</p></footer>
+<script>document.querySelectorAll('.guess button').forEach(b=>b.addEventListener('click',()=>{
+const f=document.querySelector('.guess'),a=document.getElementById('answer');
+f.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed',x===b)});
+document.getElementById('verdict').textContent=b.dataset.right?a.dataset.right:a.dataset.wrong;a.hidden=false;}))</script>
+</body></html>

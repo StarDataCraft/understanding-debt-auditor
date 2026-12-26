@@ -1,12 +1,69 @@
 # Understanding Debt Auditor (UDA)
 
+[中文](README.zh.md) | [Deutsch](README.de.md) | **English**
+
+**[Read this introduction as a web page](https://stardatacraft.github.io/understanding-debt-auditor/)**
+
+## All tests pass. Would you have noticed?
+
+```diff
+- if age < 0:
++ if age <= 0:
+```
+
+One character was added to this line. The line belongs to itsdangerous, a Python library that signs tokens, such as the ones in password-reset links. `age` is how many seconds ago a token was signed.
+
+**The library has 297 tests. How many of them fail now? Guess first.**
+
+<details>
+<summary>Show the answer</summary>
+
+**None of them fail.** All 297 still pass. Yet a token with a time limit would now be refused if it is checked within the second it was signed. The fault would come and go, which makes it hard to find. The real library is correct. The change was made in a copy.
+
+</details>
+
+## Green is not the same as understood
+
+Imagine a house wired by someone who has since moved away. Every light works. You learn what you don’t know on the day you have to change something.
+
+AI can now write code, analyses and papers faster than anyone can read them. They work, so they get used. The gap between what you own and what you could explain, check or repair is **understanding debt**.
+
+You don’t need to understand every line. You need to understand the few that matter and that nothing else is guarding.
+
+## How UDA finds those lines
+
+1. **Change one thing.** UDA copies your project and changes a single decision in the copy, such as a limit, a default or a check. Your own files stay as they are.
+2. **Run your tests.** If a test fails, that decision is guarded. If every test passes, a mistake there could slip through.
+3. **Ask you.** The unguarded decisions become short exercises. You predict what a change does, and then see what really happened.
+
+## This is common, even in well-tested code
+
 ![One character changed and all 297 tests still passed. Across four projects, tests missed a change to 64 of 139 decisions.](docs/img/result.png)
 
-UDA finds the decisions in a codebase that nobody can yet vouch for, and helps you close the gap with exercises of 3 to 12 minutes.
+A missed change can also be harmless. Of 26 that were checked one by one, 24 were real gaps, each shown by a test. The other two make no difference to the result.
 
-It changes one decision at a time in an isolated copy, reruns the project's tests, and sees who notices. When a change alters results and every test still passes, only a person who understands that decision stands between it and a wrong answer. Those decisions go to the top of the queue.
+## What counts as understanding
 
-UDA needs no model, API key or network access to run. It says nothing about what you understand until you have recorded evidence.
+Reading a good explanation feels like understanding. UDA therefore gives no credit for reading. It counts only what you do.
+
+| What | The question | How you show it |
+|--|--|--|
+| Reach | Which parts depend on this decision? | Pick them from a list |
+| Cause | What happens if it changes? | Predict, then compare |
+| Checking | How would you know it is wrong? | Write a test that notices |
+| Repair | Where is the fault? | Find an error planted in a copy |
+| Reasons | Why was it done this way? | Cite the place, or say that no reason is given |
+
+- Until you have answered something, UDA makes no statement about what you know.
+- “I’m not sure” is never marked as wrong.
+- Evidence fades with time, and is halved when the code it was about changes.
+
+## What we don’t know yet
+
+- **Whether it helps people learn.** No one has taken part in a study. The protocol is written but has not been run.
+- **How well it ranks.** In two projects held back for testing, its first top ten held 17% and 25% of the decisions listed beforehand. Random order gives 10% to 12%.
+- **How it does under independent review.** The same AI model wrote the tool, those lists and the tests that confirmed the gaps.
+- It analyses Python only, and needs Linux to run a project’s code safely.
 
 ## Set up
 

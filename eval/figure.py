@@ -1,6 +1,6 @@
 """Draw the result as one static picture: a mark for every decision UDA changed.
 
-Usage: UDA_HOME=... python eval/figure.py OUTPUT_DIR     (writes result.svg and result-zh.svg)
+Usage: UDA_HOME=... python eval/figure.py OUTPUT_DIR     (writes result.svg, result-zh.svg and result-de.svg)
 """
 import sys
 from html import escape
@@ -28,12 +28,22 @@ T = {
                tests="{} 个测试", count="{1} 个漏掉 {0} 个", this="就是上面这处改动",
                foot=["每个项目最多测 40 个决策，每个决策改动一到两处。“漏掉”也可能是因为改动本来就没有影响：",
                      "逐一核对了其中 26 处，24 处由测试证实是真实缺口。Understanding Debt Auditor，2026 年 12 月 25 日。"]),
+    "de": dict(title="Ein Zeichen geändert. Alle {n} Tests bestanden.",
+               what=["itsdangerous ist eine Bibliothek zum Signieren von Tokens. Nun wird ein", "Token mit Zeitlimit abgelehnt, wenn es in derselben Sekunde geprüft wird."],
+               head="Kein Einzelfall: Bei {m} von {k} Entscheidungen fiel eine Änderung nicht auf",
+               sub="Jede Markierung ist eine Entscheidung im Code. UDA änderte sie in einer Kopie und führte die Tests des Projekts aus.",
+               ran="übersehen, obwohl Tests den Code ausführen", never="übersehen, kein Test führt den Code aus", ok="von einem Test bemerkt",
+               tests="{} Tests", count="{} von {} übersehen", this="die Änderung oben",
+               foot=["Bis zu 40 Entscheidungen je Projekt, je ein oder zwei Eingriffe. „Übersehen“ kann auch heißen, dass die Änderung folgenlos ist:",
+                     "Von 26 einzeln geprüften Fällen waren 24 echte Lücken, durch einen Test belegt. Understanding Debt Auditor, 25. Dezember 2026."]),
 }
 
 
 def draw(lang: str) -> str:
     t, out = T[lang], []
     W, H, X, DX, STEP, R = 1600, 1130, 90, 320, 24.6, 8.4
+    if lang == "de":
+        STEP = 23.4          # the count is wider in German
     sans = "Inter, 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif"
     mono = "'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace"
 
@@ -96,4 +106,5 @@ if __name__ == "__main__":
     dst = Path(sys.argv[1])
     dst.mkdir(parents=True, exist_ok=True)
     (dst / "result.svg").write_text(draw("en"), encoding="utf-8")
+    (dst / "result-de.svg").write_text(draw("de"), encoding="utf-8")
     (dst / "result-zh.svg").write_text(draw("zh"), encoding="utf-8")
