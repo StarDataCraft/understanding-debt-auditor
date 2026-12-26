@@ -23,6 +23,7 @@ out = {"tests": {}, "calls": [], "lines": [], "errors": {}, "files_loaded": []}
 ROOT = os.path.realpath(CFG.get("root", ".")) + os.sep
 EDGES = set() if CFG.get("edges") else None
 hit, current, counts, real, totals = set(), ["<import>"], {}, {}, {}
+RAN = set()          # project files that executed, however they were loaded (importlib by path, runpy, exec of a file)
 
 
 def show(v, depth=0):
@@ -127,6 +128,8 @@ def tracer(frame, event, arg):
     path = real.get(fn)
     if path is None:
         path = real[fn] = os.path.realpath(fn)
+        if path.startswith(ROOT):
+            RAN.add(path[len(ROOT):])
     if EDGES is not None and path.startswith(ROOT):
         b = frame.f_back
         while b is not None:
@@ -230,7 +233,7 @@ def note_loaded():
     root = os.path.realpath(CFG.get("root", "."))
     now = {os.path.relpath(os.path.realpath(m.__file__), root) for m in list(sys.modules.values())
            if getattr(m, "__file__", None) and os.path.realpath(m.__file__).startswith(root + os.sep)}
-    out["files_loaded"] = sorted(now | set(out["files_loaded"]))
+    out["files_loaded"] = sorted(now | RAN | set(out["files_loaded"]))
 
 
 def pytest_collection_finish(session):

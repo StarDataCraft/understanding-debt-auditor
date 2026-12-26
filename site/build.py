@@ -40,6 +40,7 @@ def diff(a, b):
 
 def page(t, rows):
     up = "../" if t["path"] else ""
+    suffix = "" if t["lang"] == "en" else "-" + t["lang"][:2]
     k = sum(r["ran"] + r["never"] + r["caught"] for r in rows)
     m = sum(r["ran"] + r["never"] for r in rows)
     nav = "".join(f'<a href="{up}{x["path"] or "./"}" lang="{x["lang"]}" hreflang="{x["lang"]}"{" aria-current=page" if x is t else ""}>{x["name"]}</a>' for x in ALL)
@@ -53,7 +54,7 @@ def page(t, rows):
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t['title']}</title><meta name="description" content="{esc(t['description'])}">
-<meta property="og:title" content="{esc(t['h1'])}"><meta property="og:description" content="{esc(t['description'])}"><meta property="og:image" content="{BASE}img/result{'' if t['lang'] == 'en' else '-' + t['lang'][:2]}.png">
+<meta property="og:title" content="{esc(t['h1'])}"><meta property="og:description" content="{esc(t['description'])}"><meta property="og:image" content="{BASE}img/field-test{suffix}.png">
 <link rel="canonical" href="{BASE}{t['path']}">{alt}
 {ICON}
 <style>{CSS.replace('ASSETS', up + 'assets')}{ENTER}</style>
@@ -61,6 +62,8 @@ def page(t, rows):
 <body>
 <div class="hero"><header><a class="brand" href="{REPO}">{t['title']}</a><nav aria-label="{t['langs']}">{nav}</nav></header>
 <main id="top"><h1>{t['h1']}</h1><dl class="sum">{''.join(f'<div><dt>{a}</dt><dd>{b.format(k=k, m=m)}</dd></div>' for a, b in t['sum'])}</dl></main></div>
+<section><h2>{t['real_h']}</h2><p class="prose">{t['real']} <a href="{REPO}/blob/main/docs/FIELD_TEST.md">{t['real_link']}</a></p>
+<img class="shot" src="{up}img/field-test{suffix}.png" width="1200" height="{646 if t['lang'] == 'de' else 619}" alt="{esc(t['real_alt'])}"></section>
 <section><h2>{t['why_h']}</h2><div class="prose">{''.join(f'<p>{p}</p>' for p in t['why'])}</div></section>
 <section><h2>{t['idea_h']}</h2><div class="prose">{''.join(f'<p>{p}</p>' for p in t['idea'])}</div></section>
 <div class="demo"><div><p class="line" aria-label="if age &lt;= 0:"><code>if age &lt;<ins>=</ins> 0:</code></p>
@@ -97,10 +100,12 @@ def md(x):
 def intro(t, rows):
     zh, k = t["lang"] == "zh-CN", sum(r["ran"] + r["never"] + r["caught"] for r in rows)
     m, gap = sum(r["ran"] + r["never"] for r in rows), "" if zh else " "
+    suffix = "" if t["lang"] == "en" else "-" + t["lang"][:2]
     head = lambda a: f"**{a}**：" if zh else f"**{a}{'' if a.endswith('.') else '.'}** "
     nav = " | ".join(f"**{x['name']}**" if x is t else f"[{x['name']}]({x['readme']})" for x in ALL)
     L = [f"# {t['title']}{'（UDA）' if zh else ' (UDA)'}", "", f"{nav} | [{t['web']}]({BASE}{t['path']}) | [{PLAY[t['lang']]['link']}]({BASE}{t['path']}play/)", "", f"## {t['h1']}", ""]
-    L += [f"- {head(a)}{b.format(k=k, m=m)}" for a, b in t["sum"]] + ["", f"## {t['why_h']}", ""]
+    L += [f"- {head(a)}{b.format(k=k, m=m)}" for a, b in t["sum"]] + ["", f"## {t['real_h']}", "", f"![{t['real_alt']}](docs/img/field-test{suffix}.png)", "",
+          f"{t['real']}{gap}[{t['real_link']}](docs/FIELD_TEST.md)", "", f"## {t['why_h']}", ""]
     for p in t["why"]:
         L += [md(p), ""]
     L += [f"## {t['idea_h']}", ""]

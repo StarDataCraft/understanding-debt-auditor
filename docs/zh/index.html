@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>理解债务审计器</title><meta name="description" content="AI 写的代码能用，却可能没有人真正理解。这个项目要找出其中危险的地方。这里讲清楚为什么做、做了什么、得出了什么结论。">
-<meta property="og:title" content="代码能用。可是还有人懂它吗？"><meta property="og:description" content="AI 写的代码能用，却可能没有人真正理解。这个项目要找出其中危险的地方。这里讲清楚为什么做、做了什么、得出了什么结论。"><meta property="og:image" content="https://stardatacraft.github.io/understanding-debt-auditor/docs/img/result-zh.png">
+<meta property="og:title" content="代码能用。可是还有人懂它吗？"><meta property="og:description" content="AI 写的代码能用，却可能没有人真正理解。这个项目要找出其中危险的地方。这里讲清楚为什么做、做了什么、得出了什么结论。"><meta property="og:image" content="https://stardatacraft.github.io/understanding-debt-auditor/docs/img/field-test-zh.png">
 <link rel="canonical" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/"><link rel="alternate" hreflang="zh-CN" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/zh/"><link rel="alternate" hreflang="de" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/de/"><link rel="alternate" hreflang="en" href="https://stardatacraft.github.io/understanding-debt-auditor/docs/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23075e3c'/%3E%3Cpath d='M8 13h16M8 20h16' stroke='%23ffcf3f' stroke-width='4'/%3E%3C/svg%3E">
 <style>@font-face{font-family:Schibsted;src:url(../assets/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -55,11 +55,14 @@ dl.sum{margin:0;font-size:20px;max-width:900px}.sum>div{display:grid;grid-templa
 @media(max-width:760px){.sum>div{grid-template-columns:1fr}.demo>div{padding-inline:20px}.did li{grid-template-columns:38px 1fr}.did li:before{font-size:26px}.end .prose{padding-left:18px;font-size:18px}}
 .lead{font-size:20px;max-width:62ch}.lead code{font-size:.92em}.more{margin:30px 0 0}
 @media(max-width:760px){.lead{font-size:18px}}
+.shot{display:block;width:100%;height:auto;margin-top:1.5rem}
 .enter{display:inline-block;background:var(--mark);color:#075e3c;font-weight:650;border-radius:6px;padding:11px 22px;text-decoration:none}</style>
 </head>
 <body>
 <div class="hero"><header><a class="brand" href="https://github.com/StarDataCraft/understanding-debt-auditor">理解债务审计器</a><nav aria-label="语言"><a href="../zh/" lang="zh-CN" hreflang="zh-CN" aria-current=page>中文</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href=".././" lang="en" hreflang="en">English</a></nav></header>
 <main id="top"><h1>代码能用。可是还有人懂它吗？</h1><dl class="sum"><div><dt>为什么做</dt><dd>AI 写代码比人读得快。能用就先用上了，却没有人说得清它为什么能用、哪里会出问题。</dd></div><div><dt>做了什么</dt><dd>一个免费工具：理解债务审计器（UDA）。它找出程序里没有测试保护的决策，然后来问你。</dd></div><div><dt>结果</dt><dd>在四个知名开源项目里，UDA 逐一改动了 139 个决策。其中 64 个，项目自带的测试毫无察觉。</dd></div><div><dt>局限</dt><dd>UDA 能指出缺口在哪里，但说不准哪一处最重要。它能不能让人更理解代码，也还没有找真人验证过。</dd></div></dl></main></div>
+<section><h2>在一个真实的新项目里发现的</h2><p class="prose">我们用 UDA 检查了 evenhand，一个用来比较两条命令谁更快的新工具。它的测试仔细检查了统计方法，人真正看到的那个数字却完全没有测试。UDA 自己也出了错：第一次运行时，它说有一个文件没有任何测试用到，涉及 29 处决策，而这并不属实。 <a href="https://github.com/StarDataCraft/understanding-debt-auditor/blob/main/docs/FIELD_TEST.md">它找到了什么，又错在哪里（英文）</a></p>
+<img class="shot" src="../img/field-test-zh.png" width="1200" height="619" alt="两个版本的 evenhand 比较同样的两条命令。原版显示 +19.2%，只改了一个字符的版本显示 +218.9%。两个版本都通过全部 48 项测试。"></section>
 <section><h2>为什么要做这个项目</h2><div class="prose"><p>假设 AI 替你写了一个功能。它能运行，测试全部通过，你就接受了。三个月后，有个结果看起来不对。你打开代码，发现自己解释不了它，尽管它是你的代码。</p><p>这样工作久了，你拥有的东西，和你能解释、能检查、能修好的东西，差距会越来越大。我们把它叫做<strong>理解债务</strong>。它和欠钱一样：一开始没有感觉，往往在最不巧的时候要你还。</p><p>这不只是猜测。在 <a href="https://arxiv.org/abs/2601.20245">Anthropic 的一项随机对照实验</a>里，开发者要学习一个陌生的编程库。事后测验，有 AI 帮忙的人平均得 50 分，没有 AI 帮忙的人平均得 67 分（满分 100）。差距也取决于用法：一边用一边追问的人，学到的更多。</p><p>逐行去读也不现实，代码实在太多。所以这个项目真正要回答的问题是：<strong>到底哪几处，是人必须理解的？</strong></p></div></section>
 <section><h2>核心想法：改动一处，看谁会发现</h2><div class="prose"><p>程序通常带有测试，也就是自动运行的小检查。如果改坏一处，有测试失败，说明测试在保护你。如果改坏一处，测试却全部通过，那就只有真正理解这里的人才能发现错误。要找的就是这些地方。</p><p>举一个真实的例子。itsdangerous 是一个给令牌签名的 Python 库，密码重置链接里就会用到这种令牌。<code>age</code> 表示令牌是多少秒之前签的名。UDA 只加了一个字符：</p></div></section>
 <div class="demo"><div><p class="line" aria-label="if age &lt;= 0:"><code>if age &lt;<ins>=</ins> 0:</code></p>

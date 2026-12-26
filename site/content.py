@@ -6,6 +6,7 @@ TRIAL = "https://arxiv.org/abs/2601.20245"
 
 EN = dict(
     lang="en", path="", name="English", readme="README.md", img="result.png", title="Understanding Debt Auditor",
+    real_h='Found in a real, new project', real='UDA was run on evenhand, a new tool that measures which of two commands is faster. Its tests check the statistics carefully. The number that people read is not tested at all. UDA also got something wrong: at first it said that no test used one of the files, which was false for all 29 decisions it listed there.', real_link='What it found, and what it got wrong', real_alt='Two versions of evenhand compare the same two commands. The original reports +19.2%, the version with one character changed reports +218.9%. Both pass all 48 tests.',
     description="AI-written code can work without anyone understanding it. This project looks for the places where that is dangerous. Why it exists, what was done, and what came out.",
     h1="The code works. Does anyone still understand it?",
     sum=[("Why", "AI writes code faster than people can read it. It works, so it gets used, and nobody can say for sure why it works or where it would break."),
@@ -52,6 +53,7 @@ EN = dict(
 
 ZH = dict(
     lang="zh-CN", path="zh/", name="中文", readme="README.zh.md", img="result-zh.png", title="理解债务审计器",
+    real_h='在一个真实的新项目里发现的', real='我们用 UDA 检查了 evenhand，一个用来比较两条命令谁更快的新工具。它的测试仔细检查了统计方法，人真正看到的那个数字却完全没有测试。UDA 自己也出了错：第一次运行时，它说有一个文件没有任何测试用到，涉及 29 处决策，而这并不属实。', real_link='它找到了什么，又错在哪里（英文）', real_alt='两个版本的 evenhand 比较同样的两条命令。原版显示 +19.2%，只改了一个字符的版本显示 +218.9%。两个版本都通过全部 48 项测试。',
     description="AI 写的代码能用，却可能没有人真正理解。这个项目要找出其中危险的地方。这里讲清楚为什么做、做了什么、得出了什么结论。",
     h1="代码能用。可是还有人懂它吗？",
     sum=[("为什么做", "AI 写代码比人读得快。能用就先用上了，却没有人说得清它为什么能用、哪里会出问题。"),
@@ -98,6 +100,7 @@ ZH = dict(
 
 DE = dict(
     lang="de", path="de/", name="Deutsch", readme="README.de.md", img="result-de.png", title="Understanding Debt Auditor",
+    real_h='Gefunden in einem echten, neuen Projekt', real='UDA lief über evenhand, ein neues Werkzeug, das misst, welcher von zwei Befehlen schneller ist. Dessen Tests prüfen die Statistik gründlich. Die Zahl, die Menschen lesen, prüfen sie überhaupt nicht. Auch UDA lag daneben: Zuerst behauptete es, kein Test benutze eine bestimmte Datei. Das war für alle 29 dort genannten Entscheidungen falsch.', real_link='Was UDA fand und wo es falsch lag (Englisch)', real_alt='Zwei Fassungen von evenhand vergleichen dieselben Befehle. Das Original meldet +19.2%, die Fassung mit einem geänderten Zeichen +218.9%. Beide bestehen alle 48 Tests.',
     description="Von KI geschriebener Code kann funktionieren, ohne dass ihn jemand versteht. Dieses Projekt sucht die Stellen, an denen das gefährlich wird: warum es entstand, was getan wurde und was dabei herauskam.",
     h1="Der Code läuft. Versteht ihn noch jemand?",
     sum=[("Warum", "KI schreibt Code schneller, als Menschen ihn lesen können. Er funktioniert, also wird er benutzt. Doch niemand kann sicher sagen, warum er funktioniert und wo er versagen würde."),

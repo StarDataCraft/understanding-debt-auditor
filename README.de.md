@@ -9,6 +9,12 @@
 - **Ergebnis.** In vier bekannten Open-Source-Projekten änderte UDA 139 Entscheidungen, jede für sich. Bei 64 davon bemerkten die Tests der Projekte nichts.
 - **Grenzen.** UDA zeigt, wo die Lücken sind, aber nicht, welche am wichtigsten ist. Ob es Menschen hilft, ihren Code zu verstehen, wurde noch nicht geprüft.
 
+## Gefunden in einem echten, neuen Projekt
+
+![Zwei Fassungen von evenhand vergleichen dieselben Befehle. Das Original meldet +19.2%, die Fassung mit einem geänderten Zeichen +218.9%. Beide bestehen alle 48 Tests.](docs/img/field-test-de.png)
+
+UDA lief über evenhand, ein neues Werkzeug, das misst, welcher von zwei Befehlen schneller ist. Dessen Tests prüfen die Statistik gründlich. Die Zahl, die Menschen lesen, prüfen sie überhaupt nicht. Auch UDA lag daneben: Zuerst behauptete es, kein Test benutze eine bestimmte Datei. Das war für alle 29 dort genannten Entscheidungen falsch. [Was UDA fand und wo es falsch lag (Englisch)](docs/FIELD_TEST.md)
+
 ## Warum es dieses Projekt gibt
 
 Angenommen, eine KI schreibt für Sie eine Funktion. Sie läuft, alle Tests sind grün, und Sie übernehmen sie. Drei Monate später sieht ein Ergebnis falsch aus. Sie öffnen den Code und stellen fest, dass Sie ihn nicht erklären können, obwohl es Ihrer ist.

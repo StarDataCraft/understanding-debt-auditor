@@ -46,10 +46,12 @@ class Runner:
         (work / m.file).write_text(f.text[:m.start] + m.replacement + f.text[m.end:], encoding="utf-8", newline="")
 
     def pytest(self, functions=(), lines=(), mutation: Mutation | None = None, extra_file: tuple[str, str] | None = None,
-               timeout: float | None = None, edges: bool = False) -> dict:
+               timeout: float | None = None, edges: bool = False, broken: tuple[str, ...] = ()) -> dict:
         with sandbox.workspace(self.art.root) as ws:
             work = ws / "work"
             self.apply(work, mutation)
+            for f in broken:
+                (work / f).write_text('raise RuntimeError("UDA replaced this file to see whether a test uses it")\n', encoding="utf-8")
             plug = ws / "tmp" / "plugin"
             plug.mkdir()
             shutil.copy(PLUGIN, plug / "uda_trace_plugin.py")
@@ -274,6 +276,19 @@ def observe_docs(runner: Runner, decisions: list[Decision], workers: int = 2) ->
     return n
 
 
+def used_unseen(runner: Runner, files: list[str], base: dict) -> set[str]:
+    """Which files, never seen running, do the tests use after all? A script started as a separate process cannot be traced.
+
+    All are replaced at once by code that fails. If no test minds, none is used; otherwise they are tried one by one.
+    """
+    def noticed(some) -> bool:
+        res = runner.pytest(broken=tuple(some))
+        return any(res["tests"].get(t) != "passed" for t in base["passed"])
+    if not files or not noticed(files):
+        return set()
+    return set(files) if len(files) == 1 else {f for f in files if noticed([f])}
+
+
 def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int = 2, progress=lambda *_: None) -> None:
     """Fill decision.verification for every decision given."""
     if not base["ok"]:
@@ -283,6 +298,7 @@ def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int =
     if not decisions:
         return
     loaded = set(base["run"]["files_loaded"])
+    unseen = used_unseen(runner, sorted({d.loc.file for d in decisions if d.executable and d.mutations} - loaded), base)
 
     def one(job: tuple[Decision, Mutation]) -> tuple[Decision, Mutation, dict]:
         d, m = job
@@ -295,8 +311,8 @@ def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int =
             d.verification = {"status": "unknown", "detail": "This decision is prose or a notebook cell; nothing was executed."}
         elif not d.mutations:
             d.verification = {"status": "unknown", "detail": "UDA has no safe automatic change for this kind of decision."}
-        elif d.loc.file not in loaded:
-            d.verification = {"status": "not-reached", "detail": "No test imports this file.", "runs": []}
+        elif d.loc.file not in loaded | unseen:
+            d.verification = {"status": "not-reached", "detail": "No test uses this file.", "runs": []}
         else:
             d.verification = {"runs": []}
             jobs += [(d, m) for m in d.mutations[:2]]
@@ -329,6 +345,8 @@ def verify(runner: Runner, decisions: list[Decision], base: dict, workers: int =
         if runs:
             worst = min(runs, key=lambda r: rank[r["status"]])      # the least protected aspect
             d.verification |= {"status": worst["status"], "detail": _explain(worst), "isolation": base["isolation"]}
+            if d.loc.file in unseen and worst["status"] == "not-reached":
+                d.verification["detail"] = f"Changing it ({worst['label']}) made no test fail. The tests start this file as a separate process, so UDA cannot see whether this line ran."
 
 
 def _sample(pairs: list[dict], n: int = 24) -> list[dict]:
@@ -350,8 +368,8 @@ def _explain(r: dict) -> str:
     if r["status"] == "silent":
         return f"Changing it ({lab}) altered {r['n_changed']} of {r['n_calls']} traced results, and every test still passed."
     if r["status"] == "no-effect":
-        return (f"Tests run this code, but changing it ({lab}) altered nothing. Either no test covers a case where the two "
-                "versions differ, or no such case exists.")
+        return (f"Tests run this code, but changing it ({lab}) altered no result that UDA records. It compares return values and object "
+                "state, not printed text or files. Apart from that, either no test covers a case where the two versions differ, or no such case exists.")
     return f"No test reaches this code, so changing it ({lab}) goes unnoticed."
 
 
