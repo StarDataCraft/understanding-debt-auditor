@@ -33,7 +33,7 @@ def audit_change(repo: str | Path, since: str | None = None, *, python: str, bud
     base = _git(root, "rev-parse", "--verify", "--end-of-options", since + "^{commit}").stdout.decode().strip()
     if since not in ("HEAD", "HEAD~1"):
         base = _git(root, "merge-base", base, "HEAD").stdout.decode().strip()
-    diff = _git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, "--").stdout
+    diff = _git(root, "diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, "--").stdout
     if not diff.strip():
         return None
     name = f"{root.name}-change"

@@ -66,7 +66,7 @@ def apply_patch(root: Path, patch: Path, name: str) -> tuple[Path, dict[str, set
     r = subprocess.run(["git", "apply", "--whitespace=nowarn", str(patch.resolve())], cwd=dst, capture_output=True, text=True, env=env)
     if r.returncode:
         raise ValueError(f"The patch does not apply: {r.stderr.strip()[:300]}")
-    return dst, patch_lines(patch.read_text(encoding="utf-8"))
+    return dst, patch_lines(patch.read_text(encoding="utf-8", errors="replace"))
 
 
 def run_audit(root: str | Path, *, name: str | None = None, python: str = sys.executable, budget: int = 40, execute: bool = True,

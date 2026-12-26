@@ -17,7 +17,7 @@ fi
 base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
 git worktree add -q --detach "$work/base" "$base"
 trap 'git worktree remove --force "$work/base"' EXIT
-git diff --no-ext-diff --no-textconv "$base" "$HEAD_SHA" > "$work/change.diff"
+git diff --binary --no-ext-diff --no-textconv "$base" "$HEAD_SHA" > "$work/change.diff"
 
 "$work/venv/bin/uda" audit "$work/base" --name pr --patch "$work/change.diff" --python "$py" --budget "${UDA_BUDGET:-8}"
 "$work/venv/bin/uda" -p pr question --out "$work/question.md"

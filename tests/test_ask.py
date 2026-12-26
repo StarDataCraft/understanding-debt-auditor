@@ -79,3 +79,26 @@ def test_protocol_over_stdio(home):
     out = [json.loads(x) for x in r.stdout.splitlines()]
     assert [o["id"] for o in out] == [1, 2, 3, None, None]
     assert {t["name"] for t in out[1]["result"]["tools"]} == {"uda_question", "uda_answer", "uda_hint", "uda_evidence"}
+
+
+@needs_sandbox
+def test_binary_and_non_utf8_files_do_not_stop_the_question(repo):
+    """Found on pull request 2: a PDF in the change made the patch impossible to apply."""
+    (repo / "logo.png").write_bytes(bytes(range(256)) * 8)
+    (repo / "old.txt").write_bytes("caf\u00e9\n".encode("latin-1"))
+    git(repo, "add", ".")
+    a, e = ask.question_for_change(repo, "HEAD~1", Store(":memory:"), python=sys.executable)
+    assert e and "loyalty" in e["title"]
+
+
+@needs_sandbox
+def test_pull_request_script_accepts_binary_files(repo, tmp_path):
+    from pathlib import Path
+    (repo / "logo.png").write_bytes(bytes(range(256)) * 8)
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "c")
+    out = tmp_path / "change.diff"
+    line = next(x for x in Path(__file__).parents[1].joinpath("scripts/pr_question.sh").read_text().splitlines() if x.startswith("git diff"))
+    subprocess.run(["bash", "-c", line], cwd=repo, check=True, env={"PATH": "/usr/bin:/bin", "base": git(repo, "rev-parse", "HEAD~1").strip(), "HEAD_SHA": "HEAD", "work": str(tmp_path)})
+    git(repo, "checkout", "-q", "HEAD~1")
+    git(repo, "apply", "--check", str(out))
