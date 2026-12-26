@@ -147,6 +147,22 @@ class Extractor:
         self._emit(f, n.test, scope, title=f"{scope[0].qualname}: branches on {' '.join(text.split())[:70]}", node_type="design", family="condition",
                    mutations=[self._mut(f, n.test, f"not ({text})", f"negate `{' '.join(text.split())[:60]}`", "negate")])
 
+    def _returned_condition(self, f: PyFile, n: ast.Return, scope) -> None:
+        """`return a or b`, `return x is None`: the caller branches on it, so it decides as much as an `if` does."""
+        v, muts = n.value, []
+        if not scope[0] or any(isinstance(c, ast.Compare) and type(c.ops[0]) in ORDER_OPS for c in ast.walk(v)):
+            return
+        text = " ".join(f.src(v).split())[:60]
+        if isinstance(v, ast.BoolOp):
+            old, new = ("and", "or") if isinstance(v.op, ast.And) else ("or", "and")
+            gap = self._gap(f, v.values[0], v.values[1], old)
+            if gap and len(v.values) == 2:
+                muts.append(self._mut(f, gap, new, f"`{old}` becomes `{new}` in `{text}`", "boolean"))
+        elif isinstance(v, ast.Compare) or isinstance(v, ast.UnaryOp) and isinstance(v.op, ast.Not):
+            muts.append(self._mut(f, v, f"(not ({f.src(v)}))", f"negate `{text}`", "negate"))
+        if muts:
+            self._emit(f, v, scope, title=f"{scope[0].qualname}: returns {text}", node_type="design", family="condition", mutations=muts)
+
     # -- traversal ------------------------------------------------------
     def _file(self, f: PyFile) -> None:
         docstrings = set()
@@ -177,6 +193,8 @@ class Extractor:
                         self._node(f, n, scope)
                         if self.conditions and isinstance(n, (ast.If, ast.IfExp, ast.While)):
                             self._condition(f, n, scope)
+                        elif self.conditions and isinstance(n, ast.Return) and n.value is not None:
+                            self._returned_condition(f, n, scope)
                     visit(n, scope, cls_key)
         visit(f.tree, (None, ""), None)
 

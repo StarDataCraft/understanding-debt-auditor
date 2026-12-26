@@ -54,7 +54,7 @@ def edits(a: Assessor, limit: int = 4) -> list[dict]:
     return pick
 
 
-def _verdict(e: dict) -> str:
+def _verdict(e: dict, skipped: int = 0) -> str:
     r = e["run"]
     if r["status"] == "detected":
         if r["how"]:
@@ -63,13 +63,14 @@ def _verdict(e: dict) -> str:
     if r["status"] == "silent":
         return f"**Missed.** {r['n_changed']} of {r['n_calls']} recorded results changed, and every test still passed."
     if r["status"] == "not-reached":
-        return "**Missed.** No test runs this line."
+        return "**Missed.** No test that ran here reaches this line." if skipped else "**Missed.** No test runs this line."
     return "**Missed.** The tests run this line and saw no difference. Either a test is missing, or the two versions really do behave the same. Which is it?"
 
 
 def markdown(a: Assessor, limit: int = 4) -> str:
     au, pick = a.audit, edits(a, limit)
     unread = au.get("unrecognised_changes") or []
+    skipped = au["baseline"].get("skipped") or 0
     L = [MARK]
     if pick:
         n = len(pick)
@@ -77,12 +78,12 @@ def markdown(a: Assessor, limit: int = 4) -> str:
               f"Each edit below changes one line {'that this pull request adds' if au['patch'] else 'of this project'}. "
               f"UDA made {'it' if n == 1 else 'each one'} in a separate copy and ran the {au['baseline']['passed']} tests that pass today. "
               "Decide before you open the answer. Any number can be right, including none.", ""]
-        if skipped := au["baseline"].get("skipped"):
+        if skipped:
             L += [f"{skipped} more test{'s were' if skipped != 1 else ' was'} skipped in the sandbox. An edit that only skipped tests would catch counts as missed here.", ""]
         for k, e in zip("ABCD", pick):
             L += [f"**{k}.** {_code(e['where'])}", "", _fence(e["diff"], "diff"), ""]
         L += ["<details>", "<summary>Show the answer</summary>", ""]
-        L += [f"- **{k}.** {_verdict(e)}" for k, e in zip("ABCD", pick)]
+        L += [f"- **{k}.** {_verdict(e, skipped)}" for k, e in zip("ABCD", pick)]
         if any(e["missed"] for e in pick):
             L += ["", "For a missed edit, you are the only check. If you can say what would go wrong, you understand the line. A test that fails on the edit would keep that knowledge in the project."]
         L += ["", "</details>", ""]

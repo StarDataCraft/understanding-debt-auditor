@@ -39,9 +39,12 @@ Findings confirmed by running a test:
 - **itsdangerous, `timed.py:141`.** No test covers a token whose age is exactly `max_age`.
 - **itsdangerous, `signer.py:231`.** No test covers a signature that is not valid base64. Without the handler, `BadData` would escape in place of `BadSignature`.
 - **rank_bm25.** The two tests never call the scoring functions. In a two-document corpus, a query word found in one document gives both documents a score of 0.
+- **tenacity, `__init__.py:492`.** If `statistics["idle_for"] += sleep` became `=`, a call that waits three times for 2 seconds would report 2 seconds of waiting, not 6. All 184 tests would still pass (`eval/check_findings.py`).
 - **tenacity, `wait.py:188`.** The default increment of 100 seconds could double unnoticed.
 
 These are gaps in tests, not bugs: the current behaviour is correct as far as this audit can tell.
+
+One thing found by reading a function that UDA had listed as untested, not by UDA itself: `BM25Plus.get_scores` in rank_bm25 adds `delta` for every document, including those without the query word. In 300 random collections, changing `delta` moved all scores of a query by the same amount. In this implementation the parameter therefore cannot change a ranking. We have not asked the maintainers whether that is intended.
 
 ### Are the reported gaps real?
 
@@ -62,6 +65,19 @@ Ten to twelve important decisions per project were listed, and committed to git,
 On the two small projects the ranking is no better than chance. On tenacity, sorting by reach alone does better (0.33).
 
 The held-out numbers above come after two fixes prompted by looking at those projects: CI scripts were treated as source, and part of the measuring budget was wasted. The untouched first run gave 0.17 and 0.25 in the first ten (`results_extraction_frozen_v1.json`). Part of the shortfall is by design, because UDA ranks well-tested decisions lower and the lists did not consider tests.
+
+### Does risk point at code that later needed a fix?
+
+No better than simpler measures. The functions of ten old snapshots (attrs, cachetools, click, requests and tenacity, each at half and at 70% of its history) were ranked by risk. A function counts as positive if a later bug-fix commit changed it (`eval/defect_history.py`).
+
+| | UDA risk | Function length | Number of branches |
+|--|--|--|--|
+| Mean AUC | 0.582 | 0.687 | 0.681 |
+| Fixed functions in the first ten, all snapshots | 27 | 48 | 47 |
+
+Chance would give about 19 in the first ten. The label favours long functions, which offer more lines to change, and depends on the wording of commit messages. At the earlier tenacity snapshot 113 of 148 functions count as fixed, so that row says little. Risk here is the static score, without the measured test protection that the full audit adds. It is also meant to express consequence, not the likelihood of a defect. Even so, this is the only comparison with outside data, and it does not support the ranking.
+
+A second implementation of UDA, built separately from the same brief by the same AI model, gave nearly the same result (0.585 against 0.688).
 
 ### Is the call graph good enough to grade with?
 
@@ -112,7 +128,7 @@ This checks the arithmetic. It is not evidence that the labels match human under
 2. Python only. Notebooks and prose are read but never executed.
 3. One or two small edits stand in for a whole decision. Passing an exercise shows understanding of that edit.
 4. Decisions are recognised by pattern. Choices made by omission, across files, or in configuration are invisible. In whole-repository audits, so are plain `==` and `None` conditions.
-5. Claims and reasons are found by keyword. UDA does not judge whether a claim is true, and can take an ordinary sentence for a reason.
+5. Claims and reasons are found by keyword, and UDA can take an ordinary sentence for a reason. It judges a claim only when the claim can be recomputed from its own sentence, from a table in the same document, or from a signature.
 6. An audit measures 40 decisions by default. In tenacity that left 29 of 69 testable decisions unmeasured; `--budget` raises the limit.
 7. The projects audited have 1 to 12 source files. Behaviour on large codebases, or with slow test suites, is unknown: cost is roughly the test time multiplied by the number of edits.
 8. Strong isolation needs Linux. It relies on kernel namespaces, not a virtual machine, so a kernel exploit could escape it.

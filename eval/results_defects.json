@@ -1,0 +1,215 @@
+{
+ "mean_auc": {
+  "uda_risk": 0.582,
+  "length": 0.687,
+  "branches": 0.681
+ },
+ "first_10_total": {
+  "uda_risk": 27,
+  "length": 48,
+  "branches": 47
+ },
+ "first_10_by_chance": 19.2,
+ "snapshots": [
+  {
+   "project": "attrs",
+   "head": "bc28ba9b99",
+   "snapshot": "e8f552c6f0",
+   "position_in_history": 0.5,
+   "functions": 193,
+   "later_fix_commits": 62,
+   "later_fixed_functions": 22,
+   "auc": {
+    "uda_risk": 0.603,
+    "length": 0.766,
+    "branches": 0.728
+   },
+   "first_10": {
+    "uda_risk": 1,
+    "length": 6,
+    "branches": 6
+   },
+   "first_10_by_chance": 1.1
+  },
+  {
+   "project": "attrs",
+   "head": "bc28ba9b99",
+   "snapshot": "6539cede5c",
+   "position_in_history": 0.7,
+   "functions": 192,
+   "later_fix_commits": 32,
+   "later_fixed_functions": 5,
+   "auc": {
+    "uda_risk": 0.348,
+    "length": 0.628,
+    "branches": 0.665
+   },
+   "first_10": {
+    "uda_risk": 0,
+    "length": 1,
+    "branches": 1
+   },
+   "first_10_by_chance": 0.3
+  },
+  {
+   "project": "cachetools",
+   "head": "e1d6511a04",
+   "snapshot": "87fefa1970",
+   "position_in_history": 0.5,
+   "functions": 111,
+   "later_fix_commits": 45,
+   "later_fixed_functions": 25,
+   "auc": {
+    "uda_risk": 0.538,
+    "length": 0.728,
+    "branches": 0.711
+   },
+   "first_10": {
+    "uda_risk": 3,
+    "length": 6,
+    "branches": 6
+   },
+   "first_10_by_chance": 2.3
+  },
+  {
+   "project": "cachetools",
+   "head": "e1d6511a04",
+   "snapshot": "af5e68812b",
+   "position_in_history": 0.7,
+   "functions": 190,
+   "later_fix_commits": 26,
+   "later_fixed_functions": 29,
+   "auc": {
+    "uda_risk": 0.498,
+    "length": 0.718,
+    "branches": 0.717
+   },
+   "first_10": {
+    "uda_risk": 2,
+    "length": 7,
+    "branches": 4
+   },
+   "first_10_by_chance": 1.5
+  },
+  {
+   "project": "click",
+   "head": "433aba86a6",
+   "snapshot": "8c369b9472",
+   "position_in_history": 0.5,
+   "functions": 347,
+   "later_fix_commits": 39,
+   "later_fixed_functions": 28,
+   "auc": {
+    "uda_risk": 0.565,
+    "length": 0.577,
+    "branches": 0.588
+   },
+   "first_10": {
+    "uda_risk": 1,
+    "length": 3,
+    "branches": 5
+   },
+   "first_10_by_chance": 0.8
+  },
+  {
+   "project": "click",
+   "head": "433aba86a6",
+   "snapshot": "780e0d6fdf",
+   "position_in_history": 0.7,
+   "functions": 411,
+   "later_fix_commits": 20,
+   "later_fixed_functions": 16,
+   "auc": {
+    "uda_risk": 0.548,
+    "length": 0.601,
+    "branches": 0.639
+   },
+   "first_10": {
+    "uda_risk": 0,
+    "length": 2,
+    "branches": 2
+   },
+   "first_10_by_chance": 0.4
+  },
+  {
+   "project": "requests",
+   "head": "76dfda3dbb",
+   "snapshot": "8dc5f68bc1",
+   "position_in_history": 0.5,
+   "functions": 572,
+   "later_fix_commits": 56,
+   "later_fixed_functions": 17,
+   "auc": {
+    "uda_risk": 0.779,
+    "length": 0.908,
+    "branches": 0.867
+   },
+   "first_10": {
+    "uda_risk": 0,
+    "length": 3,
+    "branches": 2
+   },
+   "first_10_by_chance": 0.3
+  },
+  {
+   "project": "requests",
+   "head": "76dfda3dbb",
+   "snapshot": "b98027af9e",
+   "position_in_history": 0.7,
+   "functions": 225,
+   "later_fix_commits": 34,
+   "later_fixed_functions": 15,
+   "auc": {
+    "uda_risk": 0.765,
+    "length": 0.907,
+    "branches": 0.875
+   },
+   "first_10": {
+    "uda_risk": 2,
+    "length": 5,
+    "branches": 5
+   },
+   "first_10_by_chance": 0.7
+  },
+  {
+   "project": "tenacity",
+   "head": "72a0d432ff",
+   "snapshot": "d66af82a70",
+   "position_in_history": 0.5,
+   "functions": 148,
+   "later_fix_commits": 35,
+   "later_fixed_functions": 113,
+   "auc": {
+    "uda_risk": 0.556,
+    "length": 0.297,
+    "branches": 0.408
+   },
+   "first_10": {
+    "uda_risk": 9,
+    "length": 7,
+    "branches": 8
+   },
+   "first_10_by_chance": 7.6
+  },
+  {
+   "project": "tenacity",
+   "head": "72a0d432ff",
+   "snapshot": "a662bbb487",
+   "position_in_history": 0.7,
+   "functions": 154,
+   "later_fix_commits": 22,
+   "later_fixed_functions": 65,
+   "auc": {
+    "uda_risk": 0.618,
+    "length": 0.743,
+    "branches": 0.61
+   },
+   "first_10": {
+    "uda_risk": 9,
+    "length": 8,
+    "branches": 8
+   },
+   "first_10_by_chance": 4.2
+  }
+ ]
+}

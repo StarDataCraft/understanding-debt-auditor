@@ -51,6 +51,27 @@ Copy [examples/understanding.yml](examples/understanding.yml) to `.github/workfl
 
 Locally, `uda audit REPO --patch change.diff` followed by `uda question` prints the same text. The action runs on this repository's own pull requests; [pull request 1](https://github.com/StarDataCraft/understanding-debt-auditor/pull/1) shows the comment. Tests that are skipped in the sandbox cannot catch anything, and the comment says how many there were.
 
+## One question where you work
+
+You do not have to open a report. After you or an AI assistant has changed something:
+
+```bash
+uda ask --python path/to/project/venv/bin/python     # uncommitted work, otherwise the last commit
+uda ask --since main                                 # everything since a branch or revision
+```
+
+UDA tests the change in a sandbox and asks you to predict one result. It takes several times as long as your test suite: about half a minute on tenacity. New files count once Git tracks them (`git add`).
+
+`uda mcp` lets an assistant that supports the Model Context Protocol pass you the question itself. In Claude Code:
+
+```bash
+claude mcp add uda -- uda mcp --python path/to/project/venv/bin/python
+```
+
+Then ask it to check, with uda, that you understand the change. The assistant is not sent the answer until you have replied. An assistant that can read files could still find it, or answer in your place, so this helps honest use and is not an exam. It was tested with the official MCP client library, not yet inside Claude Code.
+
+The idea in eight pages, question first: [English](docs/booklet/predict_first.en.pdf), [中文](docs/booklet/predict_first.zh.pdf).
+
 ## What it reads
 
 | Artifact | Support |
@@ -58,7 +79,7 @@ Locally, `uda audit REPO --patch change.diff` followed by `uda question` prints 
 | Python source | Decisions extracted, changed and tested |
 | Unified diffs | Decisions on added lines, including every branch condition; lists changed functions it could not read |
 | Jupyter notebooks | Decisions extracted, with cell and line; not executed |
-| Markdown, reST, LaTeX | Claims, stated assumptions, and whether a reference or example is attached |
+| Markdown, reST, LaTeX | Claims, stated assumptions, and whether a reference or example is attached. Recomputes "from A to B, a C% change", compares claims with tables in the same document, and compares stated defaults with the code |
 | Architecture decision records | One decision per record, with its stated context |
 
 Other programming languages are not supported.
@@ -79,6 +100,8 @@ get jd/tenacity           72a0d432ffbd14ef7f5d8d41798a3c296db53cfd
 get tkem/cachetools       e1d6511a04d61a819c61691965b5bbdc7511418c
 cd .. && pip install pytest numpy freezegun tornado typeguard pytest-asyncio
 eval/run_all.sh corpus          # about 6 minutes on 2 cores
+python eval/check_findings.py corpus            # the two examples in the booklet
+python eval/defect_history.py FULL_CLONES...    # needs clones with their whole history
 python -m pytest                # UDA's own tests
 ```
 

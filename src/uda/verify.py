@@ -15,6 +15,7 @@ import json
 import re
 import shutil
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +34,7 @@ class Runner:
     allow_weak: bool = False
     test_args: tuple[str, ...] = ()
     timeout: float = 120
+    quick: bool = False
     supplied_tests: tuple[str, str] | None = None     # (file name, text) given by the user, used instead of the project's own
 
     def apply(self, work: Path, m: Mutation | None) -> None:
@@ -214,7 +216,10 @@ def baseline(runner: Runner, decisions: list[Decision]) -> dict:
         return {"ok": False, "reason": "The project has no recognisable tests."}
     fns = sorted({tuple(o) for d in decisions for o in d.observers})
     lines = sorted({(d.loc.file, d.loc.line, d.loc.end_line) for d in decisions})
+    t0 = time.monotonic()
     one, two = runner.pytest(fns, lines, edges=True), runner.pytest(fns, lines)
+    if runner.quick:            # a change that makes the tests hang should not cost the full timeout
+        runner.timeout = min(runner.timeout, 10 + 1.5 * (time.monotonic() - t0))
     passed = sorted(t for t, o in one["tests"].items() if o == "passed" and two["tests"].get(t) == "passed")
     if not passed:
         msg = next(iter(one["errors"].values()), one["tail"])
