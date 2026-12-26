@@ -16,7 +16,7 @@ def test_languages_have_the_same_parts():
 
 
 def test_languages_state_the_same_numbers():
-    text = lambda t: json.dumps([t[k] for k in ("lead", "ask", "answer", "res_note", "try_p", "edits", "lim")], ensure_ascii=False)
+    text = lambda t: json.dumps([t[k] for k in ("sum", "why", "idea", "ask", "answer", "did", "found", "mean", "use", "use2", "alt")], ensure_ascii=False)
     nums = [sorted(re.findall(r"\d+(?:\.\d+)?", text(t))) for t in ALL]
     assert set(nums[0]) == set(nums[1]) == set(nums[2])
 
@@ -24,7 +24,7 @@ def test_languages_state_the_same_numbers():
 def test_published_pages_are_current_and_load_nothing_external():
     for p, html in build().items():
         assert p.read_text(encoding="utf-8") == html, f"run python site/build.py ({p.name})"
-        assert not re.search(r'(src=|url\()"?https?:', html)
+        assert p.suffix == ".md" or not re.search(r'(src=|url\()"?https?:', html)
 
 
 def test_readme_links_exist():

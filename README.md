@@ -1,69 +1,81 @@
 # Understanding Debt Auditor (UDA)
 
-[中文](README.zh.md) | [Deutsch](README.de.md) | **English**
+[中文](README.zh.md) | [Deutsch](README.de.md) | **English** | [Read this as a web page](https://stardatacraft.github.io/understanding-debt-auditor/)
 
-**[Read this introduction as a web page](https://stardatacraft.github.io/understanding-debt-auditor/)**
+## The code works. Does anyone still understand it?
 
-## All tests pass. Would you have noticed?
+- **Why.** AI writes code faster than people can read it. It works, so it gets used, and nobody can say for sure why it works or where it would break.
+- **What.** Understanding Debt Auditor (UDA) is a free tool that finds the decisions in a program that no test protects, and asks you about them.
+- **Result.** In four well-known open-source projects, UDA changed 139 decisions one at a time. For 64 of them, the projects’ own tests noticed nothing.
+- **Still open.** Whether using UDA helps people understand their code better. That has not been tested with people.
+
+## Why this project exists
+
+Suppose an AI agent writes a feature for you. It runs, the tests are green, and you accept it. Three months later a result looks wrong. You open the code and find that you can’t explain it, although it is yours.
+
+Working this way leaves a gap between what you own and what you could explain, check or repair. We call it **understanding debt**. Like money owed, it costs nothing at first and falls due at a bad moment.
+
+The worry is not only theoretical. In [a randomised trial by Anthropic](https://arxiv.org/abs/2601.20245), developers learned a new programming library. Those who had AI help scored 50% on a quiz afterwards, and those without it scored 67%. How they used the AI mattered: people who kept asking it questions held on to more.
+
+Reading every line is no answer, because there is too much of it. So the question behind this project is: **which few places does a person really have to understand?**
+
+## The idea: change something and see who notices
+
+Programs come with tests, small checks that run automatically. If you break something and a test fails, the test is protecting you. If you break something and every test still passes, only a person who understands that place can catch the mistake. Those are the places to look for.
+
+Here is a real example from itsdangerous, a Python library that signs tokens, such as the ones in password-reset links. `age` is how many seconds ago a token was signed. UDA added a single character:
 
 ```diff
 - if age < 0:
 + if age <= 0:
 ```
 
-One character was added to this line. The line belongs to itsdangerous, a Python library that signs tokens, such as the ones in password-reset links. `age` is how many seconds ago a token was signed.
-
-**The library has 297 tests. How many of them fail now? Guess first.**
+**The library has 297 tests. How many do you think failed?**
 
 <details>
 <summary>Show the answer</summary>
 
-**None of them fail.** All 297 still pass. Yet a token with a time limit would now be refused if it is checked within the second it was signed. The fault would come and go, which makes it hard to find. The real library is correct. The change was made in a copy.
+None. All 297 still passed. Yet a token with a time limit would now be refused if it is checked within the second it was signed. If an AI had written the line this way, the tests would not have told you. The real library is correct. The change was made in a copy.
 
 </details>
 
-## Green is not the same as understood
+## What was done
 
-Imagine a house wired by someone who has since moved away. Every light works. You learn what you don’t know on the day you have to change something.
+1. **Write down what matters.** For five open-source projects, the 10 to 12 most important decisions in each were listed before the tool existed. That way the tool could be checked against something it had not influenced.
+2. **Build the tool.** UDA reads a project, picks out decisions such as limits, defaults and checks, changes them one at a time in a copy, and runs the tests after each change.
+3. **Run it on real projects.** It was run on all five. The counts below use the four whose own tests could be run.
+4. **Check the tool’s claims.** For 26 places that UDA reported as unprotected, each claim was examined. For 24, a new test was written that passes on the original and fails on the change.
+5. **Put it where decisions are made.** UDA can now ask its question on GitHub, under a proposed change, before anyone accepts it.
 
-AI can now write code, analyses and papers faster than anyone can read them. They work, so they get used. The gap between what you own and what you could explain, check or repair is **understanding debt**.
+## What came out
 
-You don’t need to understand every line. You need to understand the few that matter and that nothing else is guarding.
+### 1. Tests miss a lot, even in good projects
 
-## How UDA finds those lines
+Of 139 changed decisions, 64 went unnoticed. Each mark is one decision.
 
-1. **Change one thing.** UDA copies your project and changes a single decision in the copy, such as a limit, a default or a check. Your own files stay as they are.
-2. **Run your tests.** If a test fails, that decision is guarded. If every test passes, a mistake there could slip through.
-3. **Ask you.** The unguarded decisions become short exercises. You predict what a change does, and then see what really happened.
+![Tests missed a change to 64 of 139 decisions across four projects: rank_bm25 27 of 28, tenacity 16 of 40, itsdangerous 11 of 31, cachetools 10 of 40.](docs/img/result.png)
 
-## This is common, even in well-tested code
+### 2. The gaps are real
 
-![One character changed and all 297 tests still passed. Across four projects, tests missed a change to 64 of 139 decisions.](docs/img/result.png)
+Of the 26 that were examined, 24 were proved by a test. The other two changes make no difference to the result.
 
-A missed change can also be harmless. Of 26 that were checked one by one, 24 were real gaps, each shown by a test. The other two make no difference to the result.
+### 3. UDA finds the important decisions, but ranks them poorly
 
-## What counts as understanding
+It found 75% to 100% of the decisions listed beforehand. In the two projects held back for testing, its first top ten held only 17% and 25% of them. Random order gives 10% to 12%.
 
-Reading a good explanation feels like understanding. UDA therefore gives no credit for reading. It counts only what you do.
+### 4. Nobody knows yet whether it helps people
 
-| What | The question | How you show it |
-|--|--|--|
-| Reach | Which parts depend on this decision? | Pick them from a list |
-| Cause | What happens if it changes? | Predict, then compare |
-| Checking | How would you know it is wrong? | Write a test that notices |
-| Repair | Where is the fault? | Find an error planted in a copy |
-| Reasons | Why was it done this way? | Cite the place, or say that no reason is given |
+No one has taken part in a study. A plan for one is written.
 
-- Until you have answered something, UDA makes no statement about what you know.
-- “I’m not sure” is never marked as wrong.
-- Evidence fades with time, and is halved when the code it was about changes.
+## Conclusion
 
-## What we don’t know yet
+**Passing tests do not show that anyone understands the code.** They show only that nothing they check has broken.
 
-- **Whether it helps people learn.** No one has taken part in a study. The protocol is written but has not been run.
-- **How well it ranks.** In two projects held back for testing, its first top ten held 17% and 25% of the decisions listed beforehand. Random order gives 10% to 12%.
-- **How it does under independent review.** The same AI model wrote the tool, those lists and the tests that confirmed the gaps.
-- It analyses Python only, and needs Linux to run a project’s code safely.
+UDA can already show you, with evidence, where your tests would stay silent. Use it as a list of places to look at before you accept AI-written code.
+
+Don’t use it as a grade for people, or rely on it to say which gap matters most. It can’t do either yet. The same AI model also wrote the tool, the lists and the checks, so an independent review is still needed.
+
+<!-- The text above comes from site/content.py. Edit it there and run: python site/build.py -->
 
 ## Set up
 

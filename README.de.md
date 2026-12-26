@@ -1,73 +1,87 @@
 # Understanding Debt Auditor (UDA)
 
-[中文](README.zh.md) | **Deutsch** | [English](README.md)
+[中文](README.zh.md) | **Deutsch** | [English](README.md) | [Als Webseite lesen](https://stardatacraft.github.io/understanding-debt-auditor/de/)
 
-**[Diese Einführung als Webseite lesen](https://stardatacraft.github.io/understanding-debt-auditor/de/)**
+## Der Code läuft. Versteht ihn noch jemand?
 
-## Alle Tests bestanden. Hätten Sie es bemerkt?
+- **Warum.** KI schreibt Code schneller, als Menschen ihn lesen können. Er funktioniert, also wird er benutzt. Doch niemand kann sicher sagen, warum er funktioniert und wo er versagen würde.
+- **Was.** Understanding Debt Auditor (UDA) ist ein kostenloses Werkzeug. Es findet die Entscheidungen in einem Programm, die kein Test absichert, und fragt Sie danach.
+- **Ergebnis.** In vier bekannten Open-Source-Projekten änderte UDA 139 Entscheidungen, jede für sich. Bei 64 davon bemerkten die Tests der Projekte nichts.
+- **Noch offen.** Ob UDA Menschen hilft, ihren Code besser zu verstehen. Mit Menschen wurde das noch nicht geprüft.
+
+## Warum es dieses Projekt gibt
+
+Angenommen, eine KI schreibt für Sie eine Funktion. Sie läuft, alle Tests sind grün, und Sie übernehmen sie. Drei Monate später sieht ein Ergebnis falsch aus. Sie öffnen den Code und stellen fest, dass Sie ihn nicht erklären können, obwohl es Ihrer ist.
+
+So entsteht eine Lücke zwischen dem, was Ihnen gehört, und dem, was Sie erklären, prüfen oder reparieren könnten. Wir nennen sie **Verständnisschuld**. Wie bei geliehenem Geld spüren Sie anfangs nichts davon, und fällig wird sie im ungünstigsten Moment.
+
+Das ist nicht nur eine Vermutung. In [einer randomisierten Studie von Anthropic](https://arxiv.org/abs/2601.20245) lernten Entwickler eine neue Programmbibliothek kennen. Im anschließenden Test erreichten sie mit KI-Hilfe 50 %, ohne KI-Hilfe 67 %. Es kam darauf an, wie sie die KI nutzten: Wer ihr immer wieder Fragen stellte, behielt mehr.
+
+Jede Zeile zu lesen ist keine Lösung, dafür ist es zu viel. Die Frage hinter diesem Projekt lautet deshalb: **Welche wenigen Stellen muss ein Mensch wirklich verstehen?**
+
+## Die Idee: etwas ändern und sehen, wer es bemerkt
+
+Zu Programmen gehören Tests, kleine Prüfungen, die automatisch laufen. Macht man etwas kaputt und ein Test schlägt fehl, dann schützt Sie der Test. Macht man etwas kaputt und alle Tests laufen trotzdem durch, dann kann nur ein Mensch den Fehler bemerken, der diese Stelle versteht. Genau diese Stellen sucht UDA.
+
+Ein echtes Beispiel stammt aus itsdangerous, einer Python-Bibliothek, die Tokens signiert, etwa für Links zum Zurücksetzen von Passwörtern. `age` gibt an, vor wie vielen Sekunden ein Token signiert wurde. UDA fügte ein einziges Zeichen hinzu:
 
 ```diff
 - if age < 0:
 + if age <= 0:
 ```
 
-In dieser Zeile kam ein einziges Zeichen hinzu. Sie stammt aus itsdangerous, einer Python-Bibliothek, die Tokens signiert, zum Beispiel für Links zum Zurücksetzen von Passwörtern. `age` gibt an, vor wie vielen Sekunden ein Token signiert wurde.
-
-**Die Bibliothek hat 297 Tests. Wie viele schlagen jetzt fehl? Raten Sie zuerst.**
+**Die Bibliothek hat 297 Tests. Was schätzen Sie, wie viele schlugen fehl?**
 
 <details>
 <summary>Antwort anzeigen</summary>
 
-**Es schlägt keiner fehl.** Alle 297 laufen weiterhin durch. Trotzdem würde ein Token mit Zeitlimit nun abgelehnt, wenn es noch in der Sekunde geprüft wird, in der es signiert wurde. Der Fehler käme und ginge und wäre deshalb schwer zu finden. Die echte Bibliothek ist korrekt. Geändert wurde nur eine Kopie.
+Keiner. Alle 297 liefen weiterhin durch. Trotzdem würde ein Token mit Zeitlimit nun abgelehnt, wenn es noch in der Sekunde geprüft wird, in der es signiert wurde. Hätte eine KI die Zeile so geschrieben, hätten die Tests Sie nicht gewarnt. Die echte Bibliothek ist korrekt. Geändert wurde nur eine Kopie.
 
 </details>
 
-## Grün heißt nicht verstanden
+## Was getan wurde
 
-Stellen Sie sich ein Haus vor, dessen Elektriker längst weggezogen ist. Jede Lampe brennt. Was Sie nicht wissen, merken Sie erst an dem Tag, an dem Sie etwas ändern müssen.
+1. **Aufschreiben, was wichtig ist.** Für fünf Open-Source-Projekte wurden je 10 bis 12 besonders wichtige Entscheidungen notiert, noch bevor es das Werkzeug gab. So ließ es sich an etwas messen, das es nicht selbst beeinflusst hatte.
+2. **Das Werkzeug bauen.** UDA liest ein Projekt, sucht Entscheidungen wie Grenzen, Standardwerte und Prüfungen heraus, ändert sie einzeln in einer Kopie und führt nach jeder Änderung die Tests aus.
+3. **An echten Projekten anwenden.** UDA lief auf allen fünf. Die Zahlen unten stammen aus den vier Projekten, deren eigene Tests sich ausführen ließen.
+4. **Die Aussagen des Werkzeugs prüfen.** 26 Stellen, die UDA als ungeschützt gemeldet hatte, wurden einzeln untersucht. Für 24 entstand ein neuer Test, der beim Original durchläuft und bei der Änderung fehlschlägt.
+5. **Dorthin bringen, wo entschieden wird.** UDA kann seine Frage jetzt auf GitHub stellen, direkt unter einem Änderungsvorschlag und bevor ihn jemand annimmt.
 
-KI schreibt Code, Analysen und Fachartikel inzwischen schneller, als irgendjemand sie lesen kann. Sie funktionieren, also werden sie benutzt. Die Lücke zwischen dem, was Ihnen gehört, und dem, was Sie erklären, prüfen oder reparieren könnten, ist die **Verständnisschuld**.
+## Was dabei herauskam
 
-Sie müssen nicht jede Zeile verstehen. Es kommt auf die wenigen an, die wichtig sind und über die sonst nichts wacht.
+### 1. Tests übersehen viel, auch in guten Projekten
 
-## So findet UDA diese Zeilen
+Von 139 geänderten Entscheidungen blieben 64 unbemerkt. Jede Markierung steht für eine Entscheidung.
 
-1. **Eine Sache ändern.** UDA kopiert Ihr Projekt und ändert in der Kopie eine einzige Entscheidung, etwa eine Grenze, einen Standardwert oder eine Prüfung. Ihre eigenen Dateien bleiben unverändert.
-2. **Ihre Tests ausführen.** Schlägt ein Test fehl, ist die Entscheidung abgesichert. Laufen alle durch, könnte ein Fehler an dieser Stelle unbemerkt bleiben.
-3. **Sie fragen.** Aus den ungesicherten Entscheidungen werden kurze Übungen. Sie sagen voraus, was eine Änderung bewirkt, und sehen dann, was wirklich passiert ist.
+![In vier Projekten übersahen die Tests eine Änderung bei 64 von 139 Entscheidungen: rank_bm25 27 von 28, tenacity 16 von 40, itsdangerous 11 von 31, cachetools 10 von 40.](docs/img/result-de.png)
 
-## Das kommt oft vor, auch bei gut getestetem Code
+### 2. Die Lücken sind echt
 
-![Ein Zeichen geändert, alle 297 Tests bestanden. In vier Projekten übersahen die Tests eine Änderung bei 64 von 139 Entscheidungen.](docs/img/result-de.png)
+Von den 26 untersuchten Stellen wurden 24 durch einen Test belegt. Die anderen beiden Änderungen wirken sich nicht auf das Ergebnis aus.
 
-Eine übersehene Änderung kann auch harmlos sein. 26 wurden einzeln geprüft: 24 waren echte Lücken, jeweils durch einen Test belegt. Die anderen beiden ändern nichts am Ergebnis.
+### 3. UDA findet die wichtigen Entscheidungen, ordnet sie aber schlecht
 
-## Was als Verstehen zählt
+Es fand 75 % bis 100 % der vorab notierten Entscheidungen. In den zwei zurückgehaltenen Testprojekten standen anfangs aber nur 17 % und 25 % davon unter den ersten zehn. Eine zufällige Reihenfolge erreicht 10 % bis 12 %.
 
-Wer eine gute Erklärung liest, hat das Gefühl, verstanden zu haben. Deshalb zählt Lesen bei UDA nicht. Es zählt nur, was Sie tun.
+### 4. Ob es Menschen hilft, weiß noch niemand
 
-| Aspekt | Die Frage | So zeigen Sie es |
-|--|--|--|
-| Reichweite | Was hängt von dieser Entscheidung ab? | Aus einer Liste auswählen |
-| Ursache | Was passiert, wenn sie sich ändert? | Vorhersagen, dann vergleichen |
-| Prüfung | Woran würden Sie einen Fehler erkennen? | Einen Test schreiben, der ihn bemerkt |
-| Reparatur | Wo steckt der Fehler? | Einen in der Kopie versteckten Fehler finden |
-| Gründe | Warum wurde es so gemacht? | Die Stelle nennen oder sagen, dass kein Grund angegeben ist |
+Bisher hat niemand an einer Studie teilgenommen. Ein Studienplan liegt vor.
 
-- Solange Sie nichts beantwortet haben, sagt UDA nichts darüber, was Sie wissen.
-- „Ich bin nicht sicher“ gilt nie als falsch.
-- Nachweise verlieren mit der Zeit an Gewicht. Ändert sich der zugehörige Code, zählen sie nur noch halb.
+## Fazit
 
-## Was wir noch nicht wissen
+**Bestandene Tests zeigen nicht, dass jemand den Code versteht.** Sie zeigen nur, dass nichts von dem kaputt ist, was sie prüfen.
 
-- **Ob es beim Lernen hilft.** Bisher hat niemand an einer Studie teilgenommen. Der Studienplan steht, wurde aber noch nicht umgesetzt.
-- **Wie gut die Reihenfolge ist.** In zwei zurückgehaltenen Testprojekten enthielten die ersten zehn Plätze anfangs nur 17 % und 25 % der vorab notierten Entscheidungen. Eine zufällige Reihenfolge erreicht 10 % bis 12 %.
-- **Ob es einer unabhängigen Prüfung standhält.** Werkzeug, Vorablisten und die Tests, die die Lücken belegen, stammen vom selben KI-Modell.
-- UDA analysiert nur Python und braucht Linux, um den Code eines Projekts sicher auszuführen.
+UDA kann Ihnen schon heute mit Belegen zeigen, an welchen Stellen Ihre Tests schweigen würden. Nutzen Sie es als Liste der Stellen, die Sie sich ansehen sollten, bevor Sie von KI geschriebenen Code übernehmen.
 
-## Im eigenen Projekt ausprobieren
+Benutzen Sie es nicht, um Menschen zu benoten, und verlassen Sie sich nicht darauf, dass es die wichtigste Lücke erkennt. Beides kann es noch nicht. Außerdem stammen Werkzeug, Listen und Prüfungen vom selben KI-Modell. Eine unabhängige Prüfung steht also noch aus.
 
-Sie brauchen Python 3.11 oder neuer. Ein Konto, ein API-Schlüssel oder ein KI-Modell ist nicht nötig. Klonen Sie dieses Repository und führen Sie dann aus:
+<!-- The text above comes from site/content.py. Edit it there and run: python site/build.py -->
+
+## Selbst ausprobieren
+
+UDA analysiert Python-Projekte. Sie brauchen Python 3.11 oder neuer und Linux, um den Code eines Projekts sicher auszuführen. Ein Konto, ein API-Schlüssel oder ein KI-Modell ist nicht nötig.
+
+Nach der Analyse macht UDA aus den ungeschützten Stellen Übungen von 3 bis 12 Minuten. Sie sagen voraus, was eine Änderung bewirkt, und sehen dann, was wirklich passiert ist. Klonen Sie dieses Repository und führen Sie dann aus:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
